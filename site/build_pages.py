@@ -196,6 +196,20 @@ def scanned(data) -> str:
 ACTION = "publish-crates"
 STARTS = {"push tag": "tag", "push branch": "push to a branch", "push": "push", "release": "GitHub release", "workflow_dispatch": "by hand", "schedule": "timetable",
           "pull_request": "pull request", "workflow_call": "another workflow", "workflow_run": "another workflow", "merge_group": "merge queue"}
+ACTION_RUN = "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51187435628"
+# Other release tools, read on 22 December 2026, not run: name, repository, commit, what the code does, and the lines that show it.
+TOOLS = [
+    ("release-plz", "release-plz/release-plz", "0daa0a154c7e78ad8388c53be3e95db8419664b7", "Asks cargo (cargo info) whether a version is published, and skips it if it is.",
+     [("crates/release_plz_core/src/cargo.rs", "183"), ("crates/release_plz_core/src/command/release.rs", "716")]),
+    ("release-plz as a GitHub Action", "release-plz/action", "ff556a0db5a44a8b262f3c6a28cdce496f2202b2", "Installs release-plz with cargo-binstall 1.31.0, which asks the index by default, and runs it.",
+     [("action.yml", "77")]),
+    ("cargo-release", "crate-ci/cargo-release", "3afb8eb3c0f8cd6424830424c7c8198ad47bde71", "Reads the index. <code>cargo release publish</code> skips versions that are already published.",
+     [("src/ops/index.rs", "109"), ("src/steps/publish.rs", "92")]),
+    ("cargo-workspaces", "pksunkara/cargo-workspaces", "41657116ce4648a7e1a537a5907adf7ed26f1023", "Reads the index, and skips versions that are already published.",
+     [("cargo-workspaces/src/utils/publish.rs", "85"), ("cargo-workspaces/src/publish.rs", "121")]),
+    ("cargo-smart-release", "GitoxideLabs/cargo-smart-release", "e65389c7a71a7a1945e88ae1b321ff63d7e15324", "Reads the index. We did not check whether it skips published versions as the action does.",
+     [("src/crates_index.rs", "18"), ("src/crates_index.rs", "43")]),
+]
 CARGO = "https://github.com/rust-lang/cargo/blob/0.101.0/src/ops/registry/cargo_publish.rs"
 
 
@@ -207,6 +221,35 @@ def user_counts(u: dict) -> dict[str, int]:
     rows = u["users"]
     return {"all": len(rows), "hit": sum(all(f["has_line"] for f in r["files"]) for r in rows), "100": sum(r["stars"] >= 100 for r in rows),
             "1000": sum(r["stars"] >= 1000 for r in rows), "recent": sum(r["pushed"] >= "2026-07-01" for r in rows)}
+
+
+def code_link(repo: str, commit: str, file: str, line: str) -> str:
+    return link(f"https://github.com/{repo}/blob/{commit}/{file}#L{line}", f"{file.split('/')[-1]}:{line}")
+
+
+def switch_to() -> str:
+    rows = "\n".join(f'<tr><th scope="row">{link("https://github.com/" + repo, name)}</th><td data-label="What it does">{what}</td><td data-label="Lines">'
+                     + "<br>".join(code_link(repo, commit, f, n) for f, n in lines) + "</td></tr>" for name, repo, commit, what, lines in TOOLS)
+    return f"""<h2 id="switch">What to switch to</h2>
+<p>If <code>cargo publish --workspace</code> is not enough for you, these release tools are not affected. Where they look up versions, they ask cargo or the index, which do not change. We read their code on 22 December 2026 and did not run them.</p>
+<div class="scroll"><table class="stack"><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Lines</th></tr></thead><tbody>
+{rows}
+</tbody></table></div>
+<p><strong>Do not switch to these two.</strong> They are hit as well:</p>
+<ul>
+<li><code>step-security/publish-crates</code>, a copy of this action. Its v2.0.1 has the same line ({code_link("step-security/publish-crates", "b597815d9c6167d19122b995434fae88910292b3", "src/crates.ts", "58")}) and stopped with the same error in {link(ACTION_RUN, "our run")}.</li>
+<li><code>romnn/publish-crates</code>. We read it and did not run it: after the first upload it asks for the versions with the library <a href="../crates-io-api/">crates_io_api</a> ({code_link("romnn/publish-crates", "4ae384eb345304a18642db7f719b879bd30d3722", "crates/publish-crates/src/registry.rs", "19")}), which cannot read null. So it uploads at least one crate, and then the run fails.</li>
+</ul>"""
+
+
+def action_run() -> str:
+    return f"""<h2 id="run">What we ran</h2>
+<p>On 22 December 2026 we ran v1 and v2 in GitHub Actions against a stand-in server for crates.io. With the answer of that day both passed. With the answer that crates.io has announced for 1 February 2027, both stopped after "Checking packages consistency". This is the line in the raw log:</p>{pre("##[error]TypeError: Cannot read properties of null (reading 'map')")}
+<p>These were dry runs on two small test crates with two dependencies from outside. We did not upload anything, so we did not see what the action does after an upload. {link(ACTION_RUN, "The run")} · {link(REPO + "/tree/main/repro/publish-crates", "the test")}.</p>"""
+
+
+TESTED_PATCH = f"""<h2 id="patch">Tested patch</h2>
+<p>We wrote this fix as {link(REPO + "/blob/main/repro/publish-crates/patch.diff", "a patch")} for the main branch of the action and tested it in {link(ACTION_RUN, "our run in GitHub Actions")}. With the patch, the action and its own 8 tests pass with both answers. Without it, 2 of the 8 tests fail with the answer of 1 February. We did not test a real upload. The patch changes only <code>src/crates.ts</code>, so <code>dist/</code> needs a new build.</p>"""
 
 
 def action_help(data) -> str:
@@ -229,7 +272,9 @@ def action_help(data) -> str:
 <li>If you used <code>path</code>, set <code>working-directory</code>. If you used <code>args</code>, add them to the command.</li>
 </ul>
 <p>We tried <code>cargo publish --workspace --dry-run</code> on {link(REPO + "/tree/main/repro/workspace", "two small test crates")}, but not in any of the projects below.</p>
-<p>Or wait for a fix in the action: if the tag that you use moves to a fixed version, you need no change. If you pinned a commit, you must change it. Look for it in your own <code>.github/workflows</code>, or see the <a href="#users">list of {c["all"]} repositories</a>.</p>"""
+{switch_to()}
+<h2 id="wait">Or wait for a fix in the action</h2>
+<p>If the tag that you use moves to a fixed version, you need no change. If you pinned a commit, you must change it. Look for it in your own <code>.github/workflows</code>, or see the <a href="#users">list of {c["all"]} repositories</a>.</p>"""
 
 
 def action_users(data) -> str:
@@ -275,7 +320,7 @@ def repro_block(data, r) -> str:
 def project_page(data, r) -> str:
     name, path = r["name"], f"projects/{r['slug']}/"
     title = f"{name} and the crates.io API change of 2027-02-01"
-    read = f"Read in the code at commit {link('https://github.com/' + r['repo'] + '/tree/' + r['commit'], r['commit'][:10])} on {day(r['read'])}, not run."
+    read = f"Read in the code at commit {link('https://github.com/' + r['repo'] + '/tree/' + r['commit'], r['commit'][:10])} on {day(r['read'])}{', and v1 and v2 <a href="#run">run as a test</a>' if r['slug'] == ACTION else ', not run'}."
     body = [f"<h1>{esc(name)} and the crates.io API change of 1 February 2027</h1>",
             f'<p class="lead">{pill(r["grade"])} {esc(r["summary"])}</p>',
             f'<p class="soft">{read} {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>']
@@ -287,7 +332,9 @@ def project_page(data, r) -> str:
     if r["slug"] == ACTION:
         body.append(action_help(data))
     body.append(f"<h2>{'What to do' if r['grade'] in ('fixed', 'unaffected') else 'Smallest fix in the action' if r['slug'] == ACTION else 'Smallest fix'}</h2><p>{esc(r['fix'])}</p>")
-    if r["grade"] not in ("fixed", "unaffected"):
+    if r["slug"] == ACTION:
+        body.append(TESTED_PATCH)
+    elif r["grade"] not in ("fixed", "unaffected"):
         body.append('<p class="soft">This is our suggestion from reading the code. We have not tested it in the project.</p>')
     body.append("<h2>Issues and pull requests</h2>" if r["grade"] == "fixed" else "<h2>Is it being fixed?</h2>")
     if r["links"]:
@@ -300,7 +347,7 @@ def project_page(data, r) -> str:
             f'<li>{link(line_url(r, e["file"], e["line"]), e["file"] + ":" + str(e["line"]))}<br><code>{esc(e["text"])}</code></li>' for e in r["proof"]) + "</ul>")
     if hit:
         body.append(f"<h2>Where the change hits</h2>{''.join(place(r, s) for s in hit)}")
-    body.append(repro_block(data, r))
+    body.append(action_run() if r["slug"] == ACTION else repro_block(data, r))
     if rest and r["grade"] == "unaffected" and not hit:
         body.append(f"<h2>The place we read</h2>{''.join(place(r, s) for s in rest)}")
     elif rest:
@@ -440,7 +487,7 @@ def index_page(data) -> str:
                    f'<a href="projects/{ACTION}/">What you will see, and what to use instead</a>.</p>') if data["users"] else ""
     body = f"""<h1>{title}</h1>
 <p class="lead">{esc(lead)}</p>
-<p class="soft">Code read on 22 December 2026, not run. {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>
+<p class="soft">Code read on 22 December 2026, not run, except the GitHub Action publish-crates, which we <a href="projects/publish-crates/#run">ran as a test</a>. {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>
 <p>cargo itself is not affected. In many of these projects the change hits a release script or a maintainer’s tool, not the program that you install. The table shows which part it is.</p>
 {action_note}
 <p>Your project is not here? That says nothing about it: we read only these {len(rows)}. <a href="check/">Check your own code</a> with one command.</p>
@@ -521,7 +568,7 @@ def about_page(data) -> str:
 <ul>
 <li>We found the projects with 26 searches of GitHub code and picked {len(data["projects"])}. They have 500 stars or more, except crates_io_api and publish-crates, which are here because other projects use them. This is a selection, not a list of all projects that are hit.</li>
 <li>A <a href="{REPO}/blob/main/scan.py">scanner</a> marks each place that calls one of the changed endpoints. Smith then read each marked place, and the code that uses the answer, and graded it. A "Fails" page shows the exact line.</li>
-<li>The code was read, not run. For some projects we also ran the one line, or a type of the same shape, that reads the answer, on saved answers of crates.io. Those pages say so. We never installed or built a project.</li>
+<li>The code was read, not run. For some projects we also ran the one line, or a type of the same shape, that reads the answer, on saved answers of crates.io. Those pages say so. One project we did build and run: the GitHub Action <a href="../projects/publish-crates/#run">publish-crates</a> (and one copy of it, not built by us), in GitHub Actions against a stand-in server, as dry runs on test crates. We did not install or build any other project.</li>
 <li>We searched the issues and pull requests of each project on 22 December 2026. Where we found nothing about this change, we searched a second time with other words.</li>
 <li>Once a day a script fetches the code again. When a line that a grade rests on is gone, the page says "re-check pending". The script never marks a project as fixed.</li>
 </ul>
@@ -529,7 +576,7 @@ def about_page(data) -> str:
 <ul>
 <li>A grade says what the code does with the new answer. It does not say how much that matters to you. Many places are release scripts.</li>
 <li>We can have missed places: an address that is put together in an unusual way, code in another repository, or a branch other than the main one.</li>
-<li>The smallest fix is a suggestion. We have not tested it in the project.</li>
+<li>The smallest fix is a suggestion. We have not tested it in the project, except <a href="../projects/publish-crates/#patch">the patch for publish-crates</a>.</li>
 <li>crates.io can change its plan. The {link(POST, "Rust blog")} and the {link(TRACKING, "tracking issue")} are the source.</li>
 </ul>
 <h2 id="corrections">Corrections</h2>

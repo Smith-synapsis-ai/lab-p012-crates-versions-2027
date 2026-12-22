@@ -49,7 +49,8 @@ def test_project_pages_say_read_not_run(site):
     out, pages = site
     for p in pages:
         if p.startswith("projects/"):
-            assert ", not run." in (out / p / "index.html").read_text(), p
+            want = 'and v1 and v2 <a href="#run">run as a test</a>.' if p == "projects/publish-crates/" else ", not run."
+            assert want in (out / p / "index.html").read_text(), p
 
 
 def test_changed_and_unread_are_shown():

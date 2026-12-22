@@ -71,6 +71,34 @@ def test_sentences_corrected_by_the_second_reader(site):
     assert "switched off with <code>if: false</code>" in text and "we link the first place" in text
 
 
+def test_the_run_the_patch_and_their_limits(site):
+    text = (site / "projects/publish-crates/index.html").read_text()
+    run = text.split('id="run"')[1].split("<h2")[0]
+    assert "actions/runs/51187435628" in run and "With the answer of that day both passed" in run and "##[error]TypeError" in run
+    assert "dry runs on two small test crates" in run and "We did not upload anything" in run and "stand-in server" in run
+    patch = text.split('id="patch"')[1].split("<h2")[0]
+    assert "repro/publish-crates/patch.diff" in patch and "its own 8 tests pass with both answers" in patch and "2 of the 8 tests fail" in patch and "did not test a real upload" in patch
+    assert (ROOT / "repro/publish-crates/patch.diff").exists()
+    for old in (", not run.", "This is not a run of", "We have not tested it in the project"):
+        assert old not in text, old
+    assert "not run, except the GitHub Action publish-crates" in (site / "index.html").read_text()
+    about = (site / "about/index.html").read_text()
+    assert "One project we did build and run" in about and "We never installed or built a project" not in about and "except <a href=" in about
+    assert ", not run." in (site / "projects/hermes/index.html").read_text()
+
+
+def test_what_to_switch_to(site):
+    part = (site / "projects/publish-crates/index.html").read_text().split('id="switch"')[1].split("<h2")[0]
+    good, bad = part.split("Do not switch to these two")
+    for name, repo, commit, _, lines in b.TOOLS:
+        assert re.fullmatch(r"[0-9a-f]{40}", commit) and name in good
+        for f, n in lines:
+            assert f"https://github.com/{repo}/blob/{commit}/{f}#L{n}" in good
+    assert "did not run them" in good and "We did not check whether it skips published versions" in good
+    assert "step-security/publish-crates" in bad and "stopped with the same error" in bad
+    assert "romnn/publish-crates" in bad and "We read it and did not run it" in bad
+
+
 def test_the_scanner_limit_is_named_and_hermes_links_here(site):
     assert "does not read the <code>uses:</code> lines" in (site / "check/index.html").read_text()
     assert '<a href="../publish-crates/">' in (site / "projects/hermes/index.html").read_text()
