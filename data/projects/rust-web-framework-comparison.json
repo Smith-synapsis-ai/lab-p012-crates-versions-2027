@@ -8,7 +8,7 @@
  "grade_reason": "",
  "where": "script that writes the README",
  "summary": "This hits the program that writes the comparison tables, not the list that you read. For the download numbers of the frontend frameworks it calls get_crate() of the library crates_io_api, which cannot read null. The program stops at the first of them, before it writes the README. The README that is online now stays as it is.",
- "fix": "The program needs one number, crate.downloads, and that field stays. Read it with reqwest, which is already a dependency, from https://crates.io/api/v1/crates/{name}?include=. The newest release of crates_io_api, 0.12.0, has the same problem as the 0.11 that is used here.",
+ "fix": "The program needs one number, crate.downloads, and that field stays. Read it with reqwest, which is already a dependency, from https://crates.io/api/v1/crates/{name}?include=. Set a User-Agent: crates.io asks for one, and reqwest sends none by default. The newest release of crates_io_api, 0.12.0, has the same problem as the 0.11 that is used here.",
  "status": "no-issue-found",
  "fixed": null,
  "searched": "2026-12-22",

@@ -39,7 +39,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [gptcommit](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/gptcommit/) | Fails | Lists are null | release script |
 | [cargo-crev](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-crev/) | Fails | Through a library | download counts |
 | [PocketJS](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pocketjs/) | Fails | Lists are null | release script |
-| [Bayard](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/bayard/) | Fails | Lists are null | release workflow |
+| [Bayard](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/bayard/) | Fails | Lists are null | make publish, release workflow |
 | [cargo-semver-checks](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-semver-checks/) | Fails | Lists are null | release script |
 | [Copper](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/copper-rs/) | Fails | Lists are null | project generator |
 | [Oak](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oak/) | Fails | Lists are null | dependency report |
@@ -52,7 +52,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [todo-or-die](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/todo-or-die/) | Fails | Lists are null | crates_io! macro |
 | [install-action](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/install-action/) | Fails | Lists are null | maintainer tool |
 | [Are we learning yet?](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/are-we-learning-yet/) | Fails | Through a library | build of the site |
-| [Hermes](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hermes/) | Fails | Lists are null | release script |
+| [Hermes](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hermes/) | Fails | Lists are null | release script and publish workflows |
 | [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Lists are null | library |
 | [Tauri](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri/) | Incomplete | Only 10 versions | schema server |
 | [oh-my-pi](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oh-my-pi/) | Incomplete | Lists are null | reading crates.io pages |

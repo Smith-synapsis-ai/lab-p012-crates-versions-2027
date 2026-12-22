@@ -7,7 +7,7 @@
  "grade": "fails",
  "grade_reason": "",
  "where": "dependency report",
- "summary": "This hits a report for developers about old dependencies, not Oak itself. It exists twice. The Python script stops with an error, because data.get(\"versions\", []) gives None when the value is null. The Rust tool behind \"just crates versions\" gives no error: it takes null as an empty list, so its report shows no available update for any crate that it asks about. With --update it also saves these empty lists in its cache.",
+ "summary": "This hits a report for developers about old dependencies, not Oak itself. It exists twice. The Python script stops with an error, because data.get(\"versions\", []) gives None when the value is null. The Rust tool behind \"just crates versions\" gives no error: it takes null as an empty list, so its report shows no available update for any crate that it asks about. With --update, or when there is no cache yet, it also saves these empty lists in its cache, and later runs read them from there.",
  "fix": "In both, ask for https://crates.io/api/v1/crates/{name}/versions?per_page=100 and follow meta.next_page until it is null. The list has the same num, yanked and created_at.",
  "status": "no-issue-found",
  "fixed": null,

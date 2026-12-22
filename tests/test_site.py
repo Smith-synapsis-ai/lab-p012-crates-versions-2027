@@ -74,7 +74,11 @@ WRONG_PHRASES = ("about the number of requests from the same function", "Issue 6
                  "lists only 10 per page.", "versions per page ([", "When a version is given, ask for",
                  # and in the blind check of the 16 projects added later that day
                  "One exception is marked", "a part of the package updater that no package uses yet", "{name}?include= and for", "is also the highest version",
-                 "asks about. Its own health check", "runs for pull requests, for pushes")
+                 "asks about. Its own health check", "runs for pull requests, for pushes",
+                 # and in the blind check of the other 8 projects, in the evening
+                 "This hits the release script, not the relayer", "This hits the release workflow, not the server", "The Docker job that needs it does not run",
+                 "With --update it also saves", "The other packages take the date from npm.", "?include=. The newest release",
+                 "goes on to cargo publish. On 22 December")
 
 
 def test_wrong_phrases_do_not_come_back(site):
@@ -91,6 +95,20 @@ def test_wrong_phrases_do_not_come_back(site):
     assert "finds no newer version for Cargo and skips the crate" in texts["projects/raptor/"]
     assert "for pull requests to main, for pushes to main" in texts["projects/microclaw/"]
     assert "daily workflow, released-templates.yml, that installs the published cargo-cunew" in texts["projects/copper-rs/"]
+    assert "two publish workflows, not the relayer" in texts["projects/hermes/"] and "katyo/publish-crates@v2" in texts["projects/hermes/"]
+    assert "make publish runs cargo publish also for a version that exists" in texts["projects/bayard/"]
+    assert "that workflow should stop earlier today" in texts["projects/bayard/"]
+    assert "or when there is no cache yet, it also saves" in texts["projects/oak/"]
+    assert "74 older versions of 25 plugins are on crates.io only" in texts["projects/tauri-docs/"]
+    assert "Set a User-Agent: crates.io asks for one" in texts["projects/rust-web-framework-comparison/"]
+    assert "which crates.io refuses because the version exists" in texts["projects/nearcore/"]
+
+
+def test_hermes_names_both_ways_to_publish():
+    """The script and the two workflows are hit: the workflows through an action, so scan.py cannot see them."""
+    r = json.loads((ROOT / "data/projects/hermes.json").read_text())
+    assert [(s["file"], s["line"], s["grade"]) for s in r["sites"]] == [
+        ("scripts/release.sh", 35, "fails"), (".github/workflows/publish.yml", 19, "fails"), (".github/workflows/publish-dry-run.yml", 15, "fails")]
 
 
 def test_the_exceptions_are_named_on_the_index(site):
