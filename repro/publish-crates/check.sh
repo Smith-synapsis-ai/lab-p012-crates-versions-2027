@@ -18,7 +18,7 @@ echo; echo "The same file run again with node $(node --version), last lines:"
 set +e
 env -u GITHUB_OUTPUT -u GITHUB_TOKEN "INPUT_PATH=repro/publish-crates/workspace" INPUT_TOKEN= INPUT_ARGS= \
   INPUT_REGISTRY-TOKEN= INPUT_DRY-RUN=true INPUT_CHECK-REPO=false INPUT_PUBLISH-DELAY=0 INPUT_NO-VERIFY=false \
-  INPUT_IGNORE-UNPUBLISHED-CHANGES=false node "$action/dist/index.js" > "$RUNNER_TEMP/again.txt" 2>&1
+  INPUT_IGNORE-UNPUBLISHED-CHANGES=false timeout 60 node "$action/dist/index.js" > "$RUNNER_TEMP/again.txt" 2>&1
 code=$?
 set -e
 # "::" would make GitHub show the lines as messages of this step
@@ -36,7 +36,7 @@ else
   test "$outcome" = success
   test "$code" -eq 0
   if grep -F "$text" "$RUNNER_TEMP/again.txt"; then exit 1; fi
-  # base 0.1.0 is on the stand-in and is skipped; app 0.2.0 is not, and is the one it would publish
+  # base 0.1.0 is on the stand-in and is skipped; of app only 0.1.0, so 0.2.0 is the one it would publish
   grep -q "Skipping exec 'cargo publish' in 'repro/publish-crates/workspace/app'" "$RUNNER_TEMP/again.txt"
   if grep "Skipping exec 'cargo publish' in 'repro/publish-crates/workspace/base'" "$RUNNER_TEMP/again.txt"; then exit 1; fi
   test "$(jq -c '[.[].name]' <<< "$published")" = '["lab-p012-demo-app"]'
