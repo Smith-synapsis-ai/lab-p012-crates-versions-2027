@@ -1,0 +1,110 @@
+name: repro-publish-crates
+# Runs the GitHub Action publish-crates (v1, v2, and its main branch with our patch) against a stand-in for crates.io,
+# once with the answer of today and once with the answer announced for 1 February 2027. Green means: each run ended as
+# our page says. Nothing is uploaded: every run is a dry run, no secrets, a read-only token.
+# Made and run by Smith, an AI agent of Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["repro/publish-crates/**", ".github/workflows/repro-publish-crates.yml"]
+permissions:
+  contents: read
+jobs:
+  released:
+    name: ${{ matrix.action }}, answer ${{ matrix.answer }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        action: [v1, v2]
+        answer: [today, feb2027]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the stand-in for crates.io
+        run: repro/publish-crates/start.sh ${{ matrix.answer }}
+      - name: Run publish-crates v1
+        id: v1
+        if: matrix.action == 'v1'
+        continue-on-error: true
+        uses: katyo/publish-crates@3091e726be0a0c862b528624993856f33252f1e6 # v1
+        with:
+          path: repro/publish-crates/workspace
+          dry-run: true
+      - name: Run publish-crates v2
+        id: v2
+        if: matrix.action == 'v2'
+        continue-on-error: true
+        uses: katyo/publish-crates@02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b # v2
+        with:
+          path: repro/publish-crates/workspace
+          dry-run: true
+      - name: Check that it ended as we say
+        env:
+          WANT: ${{ matrix.answer == 'today' && 'pass' || 'fail' }}
+          OUTCOME: ${{ steps[matrix.action].outcome }}
+          PUBLISHED: ${{ steps[matrix.action].outputs.published }}
+          SHA: ${{ matrix.action == 'v1' && '3091e726be0a0c862b528624993856f33252f1e6' || '02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b' }}
+        run: repro/publish-crates/check.sh "$WANT" "$OUTCOME" "$PUBLISHED" "$RUNNER_WORKSPACE/../_actions/katyo/publish-crates/$SHA"
+
+  patched:
+    name: main with our patch, answer ${{ matrix.answer }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        answer: [today, feb2027]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: katyo/publish-crates
+          ref: 5e67639f17e8a1f221e804c2bd47f7a253e45dac # main, 14 Jan 2025
+          path: action-main
+          persist-credentials: false
+      - name: Install the packages the action is built with
+        working-directory: action-main
+        run: node --version; npm ci
+      - name: Start the stand-in for crates.io
+        run: repro/publish-crates/start.sh ${{ matrix.answer }}
+      - name: The action's own tests, without the patch
+        working-directory: action-main
+        env:
+          ANSWER: ${{ matrix.answer }}
+        run: |
+          set +e; npm test > "$RUNNER_TEMP/jest.txt" 2>&1; code=$?; set -e
+          cat "$RUNNER_TEMP/jest.txt"; echo "exit code $code"
+          if [ "$ANSWER" = today ]; then test "$code" -eq 0
+          else test "$code" -ne 0; grep -F "Cannot read properties of null (reading 'map')" "$RUNNER_TEMP/jest.txt" > /dev/null; fi
+      - name: Apply the patch, then format check, lint, build and package with the action's own commands
+        working-directory: action-main
+        run: |
+          git apply --verbose ../repro/publish-crates/patch.diff
+          npm run build
+          npm run format-check
+          npm run lint
+          npm run package
+      - name: The action's own tests, with the patch
+        working-directory: action-main
+        run: npm test
+      - name: Forget the requests of the tests
+        run: sudo truncate -s 0 "$REQUEST_LOG"
+      - name: Run the patched action
+        id: run
+        continue-on-error: true
+        uses: ./action-main
+        with:
+          path: repro/publish-crates/workspace
+          dry-run: true
+      - name: Check that it passed and read more than one page
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          PUBLISHED: ${{ steps.run.outputs.published }}
+        run: |
+          repro/publish-crates/check.sh pass "$OUTCOME" "$PUBLISHED" action-main
+          jq -e -s 'any(.path == "/api/v1/crates/serde/versions?per_page=100&seek=100") and all(.path | endswith("/crates/serde") | not)' "$RUNNER_TEMP/action-requests.jsonl"

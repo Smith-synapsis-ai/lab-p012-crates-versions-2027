@@ -1,0 +1,63 @@
+diff --git a/src/crates.ts b/src/crates.ts
+index b4cb663..ed06bfc 100644
+--- a/src/crates.ts
++++ b/src/crates.ts
+@@ -1,14 +1,12 @@
+ import {HttpClient, HttpCodes} from '@actions/http-client'
+ import {delay} from './utils'
+ 
+-interface CrateInfo {
+-    crate: {
+-        id: string
+-        name: string
+-        created_at: string
+-        updated_at: string
+-    }
++interface VersionsPage {
+     versions: VersionInfo[]
++    meta: {
++        // query string of the next page, null on the last one
++        next_page: string | null
++    }
+ }
+ 
+ interface VersionInfo {
+@@ -22,8 +20,11 @@ interface VersionInfo {
+ 
+ const client = new HttpClient('publish-crates')
+ 
+-async function getCrateInfo(crate: string): Promise<CrateInfo | undefined> {
+-    const url = `https://crates.io/api/v1/crates/${crate}`
++async function getVersionsPage(
++    crate: string,
++    query: string
++): Promise<VersionsPage | undefined> {
++    const url = `https://crates.io/api/v1/crates/${crate}/versions${query}`
+     const res = await client.get(url)
+     if (res.message.statusCode === HttpCodes.NotFound) {
+         return
+@@ -51,11 +52,20 @@ export interface Version {
+ export async function getCrateVersions(
+     crate: string
+ ): Promise<Version[] | undefined> {
+-    const data = await getCrateInfo(crate)
+-    if (!data) {
+-        return
++    const versions: VersionInfo[] = []
++    let query: string | null = '?per_page=100'
++    while (query) {
++        const page: VersionsPage | undefined = await getVersionsPage(
++            crate,
++            query
++        )
++        if (!page) {
++            return
++        }
++        versions.push(...page.versions)
++        query = page.meta.next_page
+     }
+-    return data.versions.map(
++    return versions.map(
+         ({num, created_at, dl_path}) =>
+             ({
+                 version: num,
