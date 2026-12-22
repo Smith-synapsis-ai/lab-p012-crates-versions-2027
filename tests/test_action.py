@@ -38,7 +38,7 @@ def test_page_counts_match_the_data(site):
     assert f"workflows of {len(ROWS)} public repositories. {c['hit']} of them use a version" in table
     assert f"{c['1000']} repositories have 1,000 stars or more, and {c['recent']} had a push" in table
     assert "read the steps that use the action in the 30" in table and "read the files of the 30" not in table
-    assert "so the real number is higher" in table and "not updated by the daily scan" in table and "22 December 2026, 21:38 UTC" in table
+    assert "so the real number is very likely higher" in table and "not updated by the daily scan" in table and "22 December 2026, 21:38 UTC" in table
     assert f"workflows of {len(ROWS)} repositories" in (site / "index.html").read_text()
     assert len(json.loads((site / "data/publish-crates-users.json").read_text())["users"]) == len(ROWS)
 
@@ -48,6 +48,27 @@ def test_page_says_what_helps_and_what_does_not(site):
     assert "Error: TypeError: Cannot read properties of null (reading &#x27;map&#x27;)" in text
     assert "No input avoids it." in text and "It does not skip a version that is already on crates.io." in text
     assert "cargo publish --workspace" in text and "not in any of the projects below" in text
+
+
+def test_versions_that_cannot_start():
+    """Read on 22 December 2026: these commits of the action have dist/index.js with data.versions.map in line 49."""
+    built = {"02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b", "141b2ec132c90c9108452db8e5d05c938bb05d16", "5ea6cad5f1202323f7c7da183018fe8c79b86be4",
+             "c9f6fdb4620c98d491ffaa6e563cb87388bd6ece", "e83e72af4fbc5013e7fc275ad55828623e854858"}
+    files = [(r["repo"], f) for r in ROWS for f in r["files"]]
+    assert all(f["has_line"] == (f["ref"] in built | {"v1", "v2"}) for _, f in files)
+    assert {f["ref"][:10]: f["problem"] for _, f in files if not f["has_line"]} == {"5e67639f17": "commit without dist/index.js", "v3": "no such version"}
+    assert not any("problem" in f for _, f in files if f["has_line"])
+
+
+def test_sentences_corrected_by_the_second_reader(site):
+    text = (site / "projects/publish-crates/index.html").read_text()
+    assert "In the other 2 the action cannot start" in text and "one names v3, which does not exist" in text and "The other 5" not in text
+    assert "if no crate of your workspace is on crates.io yet, and none has a dependency from outside" in text and "a new crate without dependencies" not in text
+    assert "each crate that it may publish" in text and "each crate in the workspace" not in text
+    assert "next_page holds only the query string" in text
+    assert "without those that have <code>publish = false</code>" in text and "Do not use cargo 1.96 for a workspace" in text
+    assert "add <code>--dry-run</code>" in text and "gives only a warning" in text
+    assert "switched off with <code>if: false</code>" in text and "we link the first place" in text
 
 
 def test_the_scanner_limit_is_named_and_hermes_links_here(site):
