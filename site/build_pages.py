@@ -215,16 +215,17 @@ def action_help(data) -> str:
     dist = link("https://github.com/katyo/publish-crates/blob/02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b/dist/index.js#L49", "dist/index.js, line 49")
     return f"""<h2 id="log">What you will see</h2>
 <p>The step fails after the line "Checking packages consistency", with:</p>{pre("Error: TypeError: Cannot read properties of null (reading 'map')")}
-<p>The code that GitHub runs for v2 is in {dist}. One case is different: a new crate without dependencies from outside is published first, and the step fails afterwards, when the action checks whether the crate has arrived.</p>
+<p>The code that GitHub runs for v2 is in {dist}. One case is different: if no crate of your workspace is on crates.io yet, and none has a dependency from outside, the check passes. The action then publishes the first crate, and the step fails afterwards, when the action checks whether that crate has arrived.</p>
 <p>No input avoids it. <code>dry-run</code>, <code>no-verify</code>, <code>check-repo: false</code> and <code>ignore-unpublished-changes</code> act only after the action has read the list. So test workflows with <code>dry-run: true</code> fail too.</p>
 <h2 id="replace">If your workflow uses it</h2>
-<p>cargo can now do the main job itself, and it does not use this API. Since {link("https://doc.rust-lang.org/cargo/CHANGELOG.html", "cargo 1.90")} (September 2025), <code>cargo publish --workspace</code> publishes all crates of a workspace in the right order, and waits until each one is in the index before it uploads a crate that needs it. For a single crate, <code>cargo publish</code> is enough.</p>
+<p>cargo can now do the main job itself, and it does not use this API. Since {link("https://doc.rust-lang.org/cargo/CHANGELOG.html", "cargo 1.90")} (September 2025), <code>cargo publish --workspace</code> publishes the crates of a workspace in the right order, without those that have <code>publish = false</code>, and waits until each one is in the index before it uploads a crate that needs it. For a single crate, <code>cargo publish</code> is enough. Do not use cargo 1.96 for a workspace: it could stop with a false deadlock error, which cargo 1.97 fixed.</p>
 {pre("- run: cargo publish --workspace" + chr(10) + "  env:" + chr(10) + "    CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}")}
 <p>What is different from the action:</p>
 <ul>
 <li>It does not skip a version that is already on crates.io. It stops before the first upload with "crate … already exists" ({link(CARGO + "#L149", "source of cargo 1.100")}). If you release only some of your crates, name them: <code>cargo publish -p first -p second</code>.</li>
 <li>If an upload fails halfway, the crates before it stay published. To go on, name the crates that are left.</li>
 <li>It does not check whether you changed a crate without a new version number, and it has no <code>published</code> output for later steps.</li>
+<li>If you used <code>dry-run: true</code>, add <code>--dry-run</code>. A version that is already on crates.io then gives only a warning.</li>
 <li>If you used <code>path</code>, set <code>working-directory</code>. If you used <code>args</code>, add them to the command.</li>
 </ul>
 <p>We tried <code>cargo publish --workspace --dry-run</code> on {link(REPO + "/tree/main/repro/workspace", "two small test crates")}, but not in any of the projects below.</p>
@@ -240,9 +241,9 @@ def action_users(data) -> str:
         + "<br>".join(link(f"https://github.com/{r['repo']}/blob/{r['commit']}/{f['file']}#L{f['line']}", f["file"].split("/")[-1] + ":" + str(f["line"])) for f in r["files"]) + "</td></tr>"
         for r in u["users"] if r["stars"] >= 100)
     return f"""<h2 id="users">Who uses it</h2>
-<p>We found it in the workflows of {c["all"]} public repositories. {c["hit"]} of them use a version that has the line above. The other {c["all"] - c["hit"]} name a version without the built file, which GitHub needs to run the action. {c["1000"]} repositories have 1,000 stars or more, and {c["recent"]} had a push since 1 July 2026.</p>
-<p>How we made the list: GitHub code search named {u["files_named"]:,} workflow files and returns at most {u["files_returned"]:,} of them, so the real number is higher. A script read those files and kept the repositories where a <code>uses:</code> line names the action. An AI read the steps that use the action in the 30 repositories with the most stars. For the others we did not check whether the step is still in use. State on {day(u["as_of"])}, {u["as_of"][11:16]} UTC. This list is not updated by the daily scan.</p>
-<p>The table has the {c["100"]} repositories with 100 stars or more. All {c["all"]} are in <a href="../../data/publish-crates-users.json">publish-crates-users.json</a>.</p>
+<p>We found it in the workflows of {c["all"]} public repositories. {c["hit"]} of them use a version that has the line above. In the other {c["all"] - c["hit"]} the action cannot start, with or without the change: one names a commit without the built file, and one names v3, which does not exist. {c["1000"]} repositories have 1,000 stars or more, and {c["recent"]} had a push since 1 July 2026.</p>
+<p>How we made the list: GitHub code search named {u["files_named"]:,} workflow files and returns at most {u["files_returned"]:,} of them, so the real number is very likely higher. A script read those files and kept the repositories where a <code>uses:</code> line names the action. An AI read the steps that use the action in the 30 repositories with the most stars. For the others we did not check whether the step is still in use, and at least one is switched off with <code>if: false</code>. State on {day(u["as_of"])}, {u["as_of"][11:16]} UTC. This list is not updated by the daily scan.</p>
+<p>The table has the {c["100"]} repositories with 100 stars or more. All {c["all"]} are in <a href="../../data/publish-crates-users.json">publish-crates-users.json</a>. If a file uses the action more than once, we link the first place.</p>
 <div class="scroll"><table class="stack"><thead><tr><th scope="col">Repository</th><th scope="col">GitHub stars</th><th scope="col">Version</th><th scope="col">Starts on</th><th scope="col">File</th></tr></thead><tbody>
 {rows}
 </tbody></table></div>
