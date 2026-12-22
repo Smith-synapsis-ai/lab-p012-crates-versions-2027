@@ -8,7 +8,7 @@
  "grade_reason": "",
  "where": "build of the site",
  "summary": "This hits the program that builds the catalog of arewelearningyet.com. It asks for each crate with get_crate() of the library crates_io_api, which cannot read null. Each crate then counts as a failed request. The catalog has more than 500 crates and the program accepts 20 failures, so the build fails and the site is not updated. The pages that are online now stay online.",
- "fix": "Do not wait for the library: its newest release, 0.12.0, has the same types. Ask for /crates/{name}?include= and for /crates/{name}/versions?per_page=100 with the reqwest client that the program already has, and take license and yanked from the second answer.",
+ "fix": "Do not wait for the library: its newest release, 0.12.0, has the same types. Ask for /crates/{name}?include=downloads (the site shows recent_downloads, which needs it) and for /crates/{name}/versions?per_page=100 with the reqwest client that the program already has, and take license and yanked from the second answer.",
  "status": "no-issue-found",
  "fixed": null,
  "searched": "2026-12-22",

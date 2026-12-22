@@ -8,7 +8,7 @@
  "grade_reason": "",
  "where": "version check in CI",
  "summary": "A CI tool of Fluvio asks for the unpaged versions list twice. One place reads only the status code of the answer, and the other one takes the highest version. The first page has the highest versions, so 10 are enough for both.",
- "fix": "Nothing needs to change. For a smaller answer, max_version in https://crates.io/api/v1/crates/{name}?include= is also the highest version.",
+ "fix": "Nothing needs to change. For a smaller answer, max_version in https://crates.io/api/v1/crates/{name}?include= is the highest version that is not yanked.",
  "status": "no-issue-found",
  "fixed": null,
  "searched": "2026-12-22",

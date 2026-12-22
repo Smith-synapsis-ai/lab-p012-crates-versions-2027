@@ -4,10 +4,10 @@
  "stars": 2422,
  "commit": "a322642814db9fbd89d954caad857fc02181cd1f",
  "read": "2026-12-22",
- "grade": "fails",
- "grade_reason": "",
+ "grade": "unaffected",
+ "grade_reason": "The code that is hit runs only for a pkg:cargo address, and no package has one.",
  "where": "crate updater, not in use yet",
- "summary": "This hits a part of the package updater that no package uses yet. For packages with a pkg:cargo address, the updater reads the versions list and stops with a TypeError when it is null. On 22 December 2026 only a test had such an address. The two packages that do come from crates.io, firecrawl-local and toon, are updated with nix-update, and the 10 versions that it will see are enough for them.",
+ "summary": "No package uses the code that is hit. For packages with a pkg:cargo address, the package updater reads the versions list and would stop with a TypeError when it is null. On 22 December 2026 no package had such an address, only a test. The two packages that do come from crates.io, firecrawl-local and toon, are updated with nix-update, and the 10 versions that it will see are enough for them.",
  "fix": "Before a package uses pkg:cargo, change the address in CargoHandler to https://crates.io/api/v1/crates/{name}/versions?per_page=100. The rest of the function can stay.",
  "status": "no-issue-found",
  "fixed": null,
@@ -21,7 +21,7 @@
    "rule": "null-fields",
    "grade": "fails",
    "text": "self.deps.fetch_json(f\"https://crates.io/api/v1/crates/{purl.name}\")",
-   "note": "as_list() raises an error for a value that is not a list.",
+   "note": "as_list() raises an error for a value that is not a list. This code runs only for a pkg:cargo address.",
    "evidence": [
     {
      "file": "scripts/updater/handlers.py",
@@ -32,6 +32,11 @@
      "file": "scripts/updater/fetch.py",
      "line": 291,
      "text": "raise TypeError(msg)"
+    },
+    {
+     "file": "scripts/updater/handlers.py",
+     "line": 136,
+     "text": "purl_type: ClassVar[str] = \"cargo\""
     }
    ],
    "changed": null

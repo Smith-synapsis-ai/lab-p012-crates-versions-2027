@@ -7,7 +7,7 @@
  "grade": "incomplete",
  "grade_reason": "",
  "where": "checks of Cargo dependencies",
- "summary": "The dependency scanner of RAPTOR takes null as an empty list. For Rust projects it will then no longer report that a pinned crate version was yanked, and it gives no message that this check had no data. Its search for safer versions reports \"no_versions\" for each crate that it asks about. Its own health check does show the problem: \"registry returned 0 versions\".",
+ "summary": "The dependency scanner of RAPTOR takes null as an empty list. For Rust projects it will then no longer report that a pinned crate version was yanked, and it gives no message that this check had no data. Its search for safer versions reports \"no_versions\" for each crate that it asks about. The check for dropped transitive dependencies finds no newer version for Cargo and skips the crate. Its own health check does show the problem: \"registry returned 0 versions\".",
  "fix": "In get_metadata(), also read /crates/{name}/versions?per_page=100, follow meta.next_page, and put the list into versions. The code that uses it can then stay.",
  "status": "no-issue-found",
  "fixed": null,

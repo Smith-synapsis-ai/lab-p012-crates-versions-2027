@@ -61,6 +61,7 @@ def test_library_users_share_the_library_result():
 
 
 def test_dormant_code_is_named_in_the_table():
-    """The code that no package uses yet still gets "fails", so the table row must say so."""
+    """Code that is hit but not in use: the table row or the note must say so."""
+    assert ROWS["llm-agents-nix"]["grade"] == "unaffected"
     assert "not in use yet" in ROWS["llm-agents-nix"]["where"]
     assert "no entry from crates.io" in next(s for s in ROWS["copper-rs"]["sites"] if s["file"].startswith("support/cu_catalog"))["note"]

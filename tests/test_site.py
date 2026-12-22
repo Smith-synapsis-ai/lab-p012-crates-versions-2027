@@ -71,7 +71,10 @@ def test_readme_table_is_up_to_date():
 # Sentences that a fact-check found wrong or too strong on 22 December 2026.
 WRONG_PHRASES = ("about the number of requests from the same function", "Issue 6064, about the number of requests", "Related issue open",
                  "First runs are not affected", "two busy API endpoints", "only the newest version, use", "takes the first version keeps working",
-                 "lists only 10 per page.", "versions per page ([", "When a version is given, ask for")
+                 "lists only 10 per page.", "versions per page ([", "When a version is given, ask for",
+                 # and in the blind check of the 16 projects added later that day
+                 "One exception is marked", "a part of the package updater that no package uses yet", "{name}?include= and for", "is also the highest version",
+                 "asks about. Its own health check", "runs for pull requests, for pushes")
 
 
 def test_wrong_phrases_do_not_come_back(site):
@@ -83,3 +86,18 @@ def test_wrong_phrases_do_not_come_back(site):
             assert phrase not in text, (name, phrase)
     assert "this change will stop the update check from finding updates" in texts["projects/unigetui/"]
     assert "Keep the first request for recent_downloads" in texts["projects/gsd-core/"]
+    assert "?include=downloads (the site shows recent_downloads" in texts["projects/are-we-learning-yet/"]
+    assert "is the highest version that is not yanked" in texts["projects/fluvio/"]
+    assert "finds no newer version for Cargo and skips the crate" in texts["projects/raptor/"]
+    assert "for pull requests to main, for pushes to main" in texts["projects/microclaw/"]
+    assert "daily workflow, released-templates.yml, that installs the published cargo-cunew" in texts["projects/copper-rs/"]
+
+
+def test_the_exceptions_are_named_on_the_index(site):
+    """A project that is not affected although one of its places is hit: the index names each of them, and no other."""
+    out, _ = site
+    rows = json.loads((out / "data/projects.json").read_text())["projects"]
+    names = {r["name"] for r in rows if r["grade"] == "unaffected" and any(s["grade"] != "unaffected" for s in r["sites"])}
+    sentence = re.search(r"Two exceptions are marked on their pages:[^<]*", (out / "index.html").read_text())[0]
+    assert names == {"cargo-binstall", "llm-agents.nix"} and all(n in sentence for n in names)
+    assert all(r["grade_reason"] for r in rows if r["name"] in names)

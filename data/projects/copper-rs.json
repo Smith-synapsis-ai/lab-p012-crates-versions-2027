@@ -7,7 +7,7 @@
  "grade": "fails",
  "grade_reason": "",
  "where": "project generator",
- "summary": "This hits cargo cunew, the tool that creates a new Copper project, not the Copper runtime. By default the tool asks crates.io for the versions of four Copper crates, and reads the answer into a type that does not accept null. It then stops with \"failed to decode crates.io response\". The options --source git and --source local do not ask crates.io. Release 1.4.0 of cargo-cunew on crates.io has the same code, so people who installed it need a new release.",
+ "summary": "This hits cargo cunew, the tool that creates a new Copper project, not the Copper runtime. By default the tool asks crates.io for the versions of four Copper crates, and reads the answer into a type that does not accept null. It then stops with \"failed to decode crates.io response\". The options --source git and --source local do not ask crates.io. Release 1.4.0 of cargo-cunew on crates.io has the same code, so people who installed it need a new release. The project also has a daily workflow, released-templates.yml, that installs the published cargo-cunew and creates two projects with the default options: it will fail from 1 February 2027 too.",
  "fix": "Ask for {CRATES_IO_API}/{crate_name}/versions?per_page=100 instead. That answer has a versions list with num and yanked, so the types can stay. The first page is enough today: cu29 has 48 versions. Publish the new cargo-cunew before 1 February 2027.",
  "status": "no-issue-found",
  "fixed": null,
@@ -37,6 +37,11 @@
      "file": "support/cargo_cunew/src/lib.rs",
      "line": 185,
      "text": "None if cli.source == SourceKind::CratesIo => fetch_stable_versions()?,"
+    },
+    {
+     "file": "support/ci/released_templates.py",
+     "line": 47,
+     "text": "run([str(generator), str(project), \"--template\", template, \"--no-vcs\"], cwd=root)"
     }
    ],
    "changed": null

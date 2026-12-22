@@ -23,7 +23,7 @@ It prints the file, the line and the rule. These are places to read, not verdict
 The grades come from reading the code, not from running it. Many places are release scripts, not the program that you install.
 
 <!-- table -->
-46 projects read. If nothing changes: 28 fail, 13 incomplete, 3 not affected, 2 fixed.
+46 projects read. If nothing changes: 27 fail, 13 incomplete, 4 not affected, 2 fixed.
 
 | Project | Grade | Rule | What is hit |
 |---|---|---|---|
@@ -36,7 +36,6 @@ The grades come from reading the code, not from running it. Many places are rele
 | [pest](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pest/) | Fails | Lists are null | release script |
 | [Verus](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/verus/) | Fails | Through a library | release tool |
 | [Trunk](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/trunk/) | Fails | Lists are null | update check |
-| [llm-agents.nix](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/llm-agents-nix/) | Fails | Lists are null | crate updater, not in use yet |
 | [gptcommit](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/gptcommit/) | Fails | Lists are null | release script |
 | [cargo-crev](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-crev/) | Fails | Through a library | download counts |
 | [PocketJS](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pocketjs/) | Fails | Lists are null | release script |
@@ -71,6 +70,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Fluvio](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/fluvio/) | Not affected | – | version check in CI |
 | [cargo-binstall](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-binstall/) | Not affected | Lists are null | a library function only |
 | [rust-bitcoin](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/rust-bitcoin/) | Not affected | – | CI workflow |
+| [llm-agents.nix](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/llm-agents-nix/) | Not affected | Lists are null | crate updater, not in use yet |
 | [Kellnr](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/kellnr/) | Fixed | – | sync with crates.io |
 | [crates.nvim](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-nvim/) | Fixed | – | the plugin |
 <!-- /table -->

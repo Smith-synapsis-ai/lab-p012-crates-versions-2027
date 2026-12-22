@@ -382,7 +382,7 @@ def index_page(data) -> str:
 </tbody></table></div>
 <h2 id="grades">What the grades mean</h2>
 <dl>{"".join(f"<dt>{pill(g)}</dt><dd>{esc(GRADES[g][2])}</dd>" for g in GRADES if c[g])}</dl>
-<p>A project has the grade of its worst place in the code. One exception is marked on its page: cargo-binstall, where the command does not use the code that is hit.</p>
+<p>A project has the grade of its worst place in the code. Two exceptions are marked on their pages: cargo-binstall, where the command does not use the code that is hit, and llm-agents.nix, where no package uses it yet.</p>
 <h2 id="change">The change in short</h2>
 <ul>
 <li><code>GET /api/v1/crates/{{name}}</code> returns <code>versions</code>, <code>keywords</code> and <code>categories</code> as <code>null</code> by default.</li>
