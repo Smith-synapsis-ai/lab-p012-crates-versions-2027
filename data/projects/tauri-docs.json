@@ -1,0 +1,57 @@
+{
+ "repo": "tauri-apps/tauri-docs",
+ "name": "Tauri documentation",
+ "stars": 1148,
+ "commit": "423f89b5184640321dc1191d96ff45c86119b9f8",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "release dates on the site",
+ "summary": "This hits the release pages of the documentation. A daily workflow collects the date of each version. The code takes null as an empty list, so the workflow will propose data without the crates.io dates, and its check for fetch errors finds nothing. Release pages of packages that are not on npm, such as tauri, wry and tao, would lose their dates. The other packages take the date from npm. A person still reviews the pull request of the workflow before the data goes in.",
+ "fix": "Keep the first request for id and name, and read the versions from /crates/{name}/versions?per_page=100. Follow meta.next_page until it is null, because tauri has 239 versions.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "packages/releases-site/generator/dataFetch.ts",
+   "line": 97,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "const cratesUrl = `https://crates.io/api/v1/crates/${cratesPath}`;",
+   "note": "Null becomes an empty list, and success is logged.",
+   "evidence": [
+    {
+     "file": "packages/releases-site/generator/dataFetch.ts",
+     "line": 104,
+     "text": "versions: formatCrateVersion(rawData.versions || []),"
+    },
+    {
+     "file": "packages/releases-site/generator/pageGenerator.ts",
+     "line": 262,
+     "text": "return data.npmData?.versions?.[version] ?? data.cratesData?.versions?.[version];"
+    },
+    {
+     "file": ".github/workflows/refresh-releases.yml",
+     "line": 46,
+     "text": "run: pnpm --filter releases-site run refresh"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "packages/releases-site/generator/dataFetch.ts",
+   "line": 99,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "const cratesResponse = await fetchWithCache(cratesUrl, `crates/${pkg.name}`);",
+   "note": "The same request: this line sends the address of line 97, and the crates/ here is a folder for the cache.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

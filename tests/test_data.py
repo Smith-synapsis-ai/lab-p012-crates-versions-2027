@@ -43,3 +43,24 @@ def test_repro_names_exist():
     results = json.loads((ROOT / "data/repro.json").read_text())["results"]
     for slug, r in ROWS.items():
         assert not r["repro"] or r["repro"] in results, slug
+
+
+def test_repro_covers_each_named_project():
+    """A page that says "we ran it" needs a line in repro/ that names the project, or a type or line that it shares."""
+    shared = {"crates_io_api", "js:map", "ruby:map", "tombi"}
+    text = (ROOT / "repro/shell.sh").read_text() + (ROOT / "repro/rust/src/lib.rs").read_text()
+    for slug, r in ROWS.items():
+        if r["repro"] and r["repro"] not in shared:
+            assert re.search(rf"\b{re.escape(slug)}\b", text), slug
+
+
+def test_library_users_share_the_library_result():
+    for slug, r in ROWS.items():
+        if any(s["rule"] == "library" and s["grade"] == "fails" for s in r["sites"]):
+            assert r["repro"] == "crates_io_api", slug
+
+
+def test_dormant_code_is_named_in_the_table():
+    """The code that no package uses yet still gets "fails", so the table row must say so."""
+    assert "not in use yet" in ROWS["llm-agents-nix"]["where"]
+    assert "no entry from crates.io" in next(s for s in ROWS["copper-rs"]["sites"] if s["file"].startswith("support/cu_catalog"))["note"]

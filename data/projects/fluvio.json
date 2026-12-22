@@ -1,0 +1,58 @@
+{
+ "repo": "fluvio-community/fluvio",
+ "name": "Fluvio",
+ "stars": 5276,
+ "commit": "59d2a72218144a14e7bd6abc01a23c24e23775c3",
+ "read": "2026-12-22",
+ "grade": "unaffected",
+ "grade_reason": "",
+ "where": "version check in CI",
+ "summary": "A CI tool of Fluvio asks for the unpaged versions list twice. One place reads only the status code of the answer, and the other one takes the highest version. The first page has the highest versions, so 10 are enough for both.",
+ "fix": "Nothing needs to change. For a smaller answer, max_version in https://crates.io/api/v1/crates/{name}?include= is also the highest version.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "release-tools/check-crate-version/src/main.rs",
+   "line": 161,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}/versions\");",
+   "note": "Checks only that the answer is not 404.",
+   "evidence": [
+    {
+     "file": "release-tools/check-crate-version/src/main.rs",
+     "line": 164,
+     "text": "res.status() != 404"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "release-tools/check-crate-version/src/download.rs",
+   "line": 12,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "let url = format!(\"{API_URL}/{crate_name}/versions\");",
+   "note": "Takes the highest version of the list, and the highest versions are on the first page. The address is in the constant API_URL.",
+   "evidence": [
+    {
+     "file": "release-tools/check-crate-version/src/download.rs",
+     "line": 9,
+     "text": "const API_URL: &str = \"https://crates.io/api/v1/crates\";"
+    },
+    {
+     "file": "release-tools/check-crate-version/src/download.rs",
+     "line": 38,
+     "text": ".max()"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

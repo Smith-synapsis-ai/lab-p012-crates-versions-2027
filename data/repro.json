@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51150559564",
+ "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51162857855",
  "date": "2026-12-22",
  "results": {
   "jq:cargo-semver-checks": {
@@ -57,7 +57,35 @@
   "nix-init": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
    "output": "invalid type: null, expected a sequence at line 34 column 17"
+  },
+  "jq:hermes": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
+  },
+  "jq:bayard": {
+   "what": "We ran the line that reads the list, copied from the workflow.",
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
+  },
+  "jq:microclaw": {
+   "what": "We ran the jq filter that finds the newest release, copied from the script.",
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
+  },
+  "js:find": {
+   "what": "We ran the line that looks for the version in Node.js. The project runs its script with Bun, whose words for this error can differ.",
+   "output": "TypeError: Cannot read properties of null (reading 'find')"
+  },
+  "py:get-default": {
+   "what": "We ran the lines of the Python script that read the list.",
+   "output": "TypeError: 'NoneType' object is not iterable"
+  },
+  "py:as-list": {
+   "what": "We ran the loop that reads the list, with the function as_list() that it calls.",
+   "output": "TypeError: expected a JSON array, got NoneType"
+  },
+  "copper-rs": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list as in cargo cunew.",
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   }
  },
- "tools": "jq 1.8.1, Node.js 24.24.0, Ruby 3.3.8, rustc 1.100.1 with serde 1 and serde_json 1"
+ "tools": "jq 1.8.1, Node.js 24.24.0, Ruby 3.3.8, Python 3, rustc 1.100.1 with serde 1 and serde_json 1"
 }

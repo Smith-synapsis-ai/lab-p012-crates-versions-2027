@@ -1,0 +1,103 @@
+{
+ "repo": "gadievron/raptor",
+ "name": "RAPTOR",
+ "stars": 4141,
+ "commit": "eb26dfccd981b9404c87b0decb49049b84f52cb0",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "checks of Cargo dependencies",
+ "summary": "The dependency scanner of RAPTOR takes null as an empty list. For Rust projects it will then no longer report that a pinned crate version was yanked, and it gives no message that this check had no data. Its search for safer versions reports \"no_versions\" for each crate that it asks about. Its own health check does show the problem: \"registry returned 0 versions\".",
+ "fix": "In get_metadata(), also read /crates/{name}/versions?per_page=100, follow meta.next_page, and put the list into versions. The code that uses it can then stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "packages/sca/registries/crates.py",
+   "line": 90,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "f\"https://crates.io/api/v1/crates/{encoded}\",",
+   "note": "The yanked check, the search for safer versions and the health check get their versions from this request.",
+   "evidence": [
+    {
+     "file": "packages/sca/registries/crates.py",
+     "line": 158,
+     "text": "versions = data.get(\"versions\") or []"
+    },
+    {
+     "file": "packages/sca/supply_chain/yanked_versions.py",
+     "line": 206,
+     "text": "for v in meta.get(\"versions\") or []:"
+    },
+    {
+     "file": "packages/sca/transitive_drop/detector.py",
+     "line": 384,
+     "text": "for v in meta.get(\"versions\") or []:"
+    },
+    {
+     "file": "packages/sca/harden.py",
+     "line": 783,
+     "text": "cand.status = \"no_versions\""
+    },
+    {
+     "file": "packages/sca/health.py",
+     "line": 230,
+     "text": "else \"registry returned 0 versions\")"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "packages/sca/registries/crates.py",
+   "line": 3,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "Fetches ``https://crates.io/api/v1/crates/<name>`` and returns published",
+   "note": "A comment, not a request.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "packages/sca/registries/crates.py",
+   "line": 127,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "f\"https://crates.io/api/v1/crates/{encoded}/\"",
+   "note": "The dependencies of one version: that endpoint does not change.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "packages/sca/license.py",
+   "line": 837,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "https://crates.io/api/v1/crates/<name>",
+   "note": "A comment, not a request.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "packages/sca/license.py",
+   "line": 852,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "url = f\"https://crates.io/api/v1/crates/{_quote_seg(name)}\"",
+   "note": "Reads crate.license. The answers that we saved for itoa and serde have no such field, with or without the change, so the change makes no difference here.",
+   "evidence": [
+    {
+     "file": "packages/sca/license.py",
+     "line": 859,
+     "text": "spdx = crate.get(\"license\") if isinstance(crate, dict) else None"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

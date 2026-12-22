@@ -1,0 +1,62 @@
+{
+ "repo": "can1357/oh-my-pi",
+ "name": "oh-my-pi",
+ "stars": 41798,
+ "commit": "3d15822d37f008300c4512b7f279aa3894829b45",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "reading crates.io pages",
+ "summary": "When the agent opens a crates.io page, it gets a summary from the API. The code takes null as an empty list, so the summary loses the licence, the minimum Rust version, the keywords, the categories and the list of recent versions. There is no error message. The newest version, the description, the download numbers and the README stay.",
+ "fix": "Add ?include=keywords,categories,downloads to the request, and read /crates/{name}/versions?per_page=5 for the recent versions, the licence and rust_version.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "crates/web/src/sites/crates_io.rs",
+   "line": 41,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "Fetch::get(format!(\"https://crates.io/api/v1/crates/{name}\")).accept_json(),",
+   "note": "The helper arr_of() gives an empty list for null, and strs_of() uses it too.",
+   "evidence": [
+    {
+     "file": "crates/web/src/sites/mod.rs",
+     "line": 744,
+     "text": ".map_or(&[], Vec::as_slice)"
+    },
+    {
+     "file": "crates/web/src/sites/crates_io.rs",
+     "line": 71,
+     "text": "let latest = versions.first();"
+    },
+    {
+     "file": "crates/web/src/sites/crates_io.rs",
+     "line": 97,
+     "text": "let keywords = strs_of(krate, \"keywords\");"
+    },
+    {
+     "file": "crates/web/src/sites/crates_io.rs",
+     "line": 106,
+     "text": "if !versions.is_empty() {"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "crates/web/src/sites/crates_io.rs",
+   "line": 161,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "\"https://crates.io/api/v1/crates/serde\",",
+   "note": "A test with a made-up answer: it does not call crates.io.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

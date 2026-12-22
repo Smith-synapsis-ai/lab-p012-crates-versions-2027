@@ -1,0 +1,52 @@
+{
+ "repo": "microclaw/microclaw",
+ "name": "MicroClaw",
+ "stars": 761,
+ "commit": "d38ce3a50aad077410c56bb64ecab87fe09fdaae",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "API check in CI",
+ "summary": "This hits a check for developers, not the assistant. A CI job compares the public API of the library with its newest release, and asks crates.io for the versions to find that release. On null, jq stops with \"Cannot iterate over null\" and exit code 5. The script runs with set -euo pipefail, so the job fails. It runs for pull requests, for pushes to main, and before the crate is published.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/microclaw/versions?per_page=100. The jq filter can stay. Until then, MICROCLAW_SEMVER_BASELINE=<version> skips the request.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:microclaw",
+ "sites": [
+  {
+   "file": "scripts/ci/check_sdk_semver.sh",
+   "line": 26,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "\"https://crates.io/api/v1/crates/microclaw\")\"",
+   "note": "The jq filter two lines below reads .versions[].",
+   "evidence": [
+    {
+     "file": "scripts/ci/check_sdk_semver.sh",
+     "line": 28,
+     "text": "[ .versions[]"
+    },
+    {
+     "file": "scripts/ci/check_sdk_semver.sh",
+     "line": 15,
+     "text": "set -euo pipefail"
+    },
+    {
+     "file": ".github/workflows/ci.yml",
+     "line": 245,
+     "text": "run: scripts/ci/check_sdk_semver.sh"
+    },
+    {
+     "file": ".github/workflows/publish-sdk-crates.yml",
+     "line": 94,
+     "text": "run: scripts/ci/check_sdk_semver.sh"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

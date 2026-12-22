@@ -1,0 +1,42 @@
+{
+ "repo": "informalsystems/hermes",
+ "name": "Hermes",
+ "stars": 505,
+ "commit": "5e78a424904ff669a787a6c0eda53353c8096c11",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release script",
+ "summary": "This hits the release script, not the relayer. The script asks crates.io whether a version is online before it publishes. On null, jq stops with \"Cannot iterate over null\" and exit code 5. The script runs with set -e, so it ends at the first crate, before it publishes anything. The last commit on the main branch is from 23 September 2025, and the repository is not archived.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/${1}/versions?per_page=100. The jq filter can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:hermes",
+ "sites": [
+  {
+   "file": "scripts/release.sh",
+   "line": 35,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "curl -s \"https://crates.io/api/v1/crates/${1}\" | jq -r '.versions[]|select(.num == \"'\"${2}\"'\").updated_at'",
+   "note": "The same line reads .versions[].",
+   "evidence": [
+    {
+     "file": "scripts/release.sh",
+     "line": 16,
+     "text": "set -e"
+    },
+    {
+     "file": "scripts/release.sh",
+     "line": 69,
+     "text": "ONLINE_DATE=\"$(check_version_online \"${crate}\" \"${VERSION}\")\""
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

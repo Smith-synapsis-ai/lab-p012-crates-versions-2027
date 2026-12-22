@@ -1,0 +1,62 @@
+{
+ "repo": "numtide/llm-agents.nix",
+ "name": "llm-agents.nix",
+ "stars": 2422,
+ "commit": "a322642814db9fbd89d954caad857fc02181cd1f",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "crate updater, not in use yet",
+ "summary": "This hits a part of the package updater that no package uses yet. For packages with a pkg:cargo address, the updater reads the versions list and stops with a TypeError when it is null. On 22 December 2026 only a test had such an address. The two packages that do come from crates.io, firecrawl-local and toon, are updated with nix-update, and the 10 versions that it will see are enough for them.",
+ "fix": "Before a package uses pkg:cargo, change the address in CargoHandler to https://crates.io/api/v1/crates/{name}/versions?per_page=100. The rest of the function can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "py:as-list",
+ "sites": [
+  {
+   "file": "scripts/updater/handlers.py",
+   "line": 141,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "self.deps.fetch_json(f\"https://crates.io/api/v1/crates/{purl.name}\")",
+   "note": "as_list() raises an error for a value that is not a list.",
+   "evidence": [
+    {
+     "file": "scripts/updater/handlers.py",
+     "line": 145,
+     "text": "for item in as_list(data[\"versions\"])"
+    },
+    {
+     "file": "scripts/updater/fetch.py",
+     "line": 291,
+     "text": "raise TypeError(msg)"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "packages/firecrawl-local/nix-update-args",
+   "line": 5,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "https://crates.io/api/v1/crates/firecrawl-local/versions",
+   "note": "nix-update takes the crate name from this address and looks for the newest version, which is on the first page. The crate had 2 versions on 22 December 2026.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "packages/toon/nix-update-args",
+   "line": 5,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "https://crates.io/api/v1/crates/toon-format/versions",
+   "note": "nix-update takes the crate name from this address and looks for the newest version, which is on the first page. The crate had 25 versions on 22 December 2026, and the newest is 0.7.0.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

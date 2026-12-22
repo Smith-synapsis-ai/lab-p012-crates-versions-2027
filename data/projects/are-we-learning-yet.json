@@ -1,0 +1,52 @@
+{
+ "repo": "anowell/are-we-learning-yet",
+ "name": "Are we learning yet?",
+ "stars": 540,
+ "commit": "e9d1a113e71cd32c94219df6de7283be37e6f2fb",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "build of the site",
+ "summary": "This hits the program that builds the catalog of arewelearningyet.com. It asks for each crate with get_crate() of the library crates_io_api, which cannot read null. Each crate then counts as a failed request. The catalog has more than 500 crates and the program accepts 20 failures, so the build fails and the site is not updated. The pages that are online now stay online.",
+ "fix": "Do not wait for the library: its newest release, 0.12.0, has the same types. Ask for /crates/{name}?include= and for /crates/{name}/versions?per_page=100 with the reqwest client that the program already has, and take license and yanked from the second answer.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "crates_io_api",
+ "sites": [
+  {
+   "file": "_scraper/src/crates.rs",
+   "line": 107,
+   "rule": "library",
+   "grade": "fails",
+   "text": "match self.client.get_crate(crate_name).await {",
+   "note": "The error counts as a failure, and the crate stays unknown.",
+   "evidence": [
+    {
+     "file": "_scraper/src/crates.rs",
+     "line": 116,
+     "text": "self.failures.fetch_add(1, Ordering::Relaxed);"
+    },
+    {
+     "file": "_scraper/src/main.rs",
+     "line": 32,
+     "text": "const MAX_FETCH_FAILURES: usize = 20;"
+    },
+    {
+     "file": "_scraper/src/main.rs",
+     "line": 77,
+     "text": "if failures > MAX_FETCH_FAILURES {"
+    },
+    {
+     "file": "_scraper/Cargo.toml",
+     "line": 19,
+     "text": "crates_io_api = { version = \"0.12.0\", default-features = false, features = [\"rustls\"] }"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}
