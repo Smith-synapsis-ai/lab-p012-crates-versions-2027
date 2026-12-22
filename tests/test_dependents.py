@@ -63,6 +63,7 @@ def test_page_matches_data(site):
     text = (site / b.DEPENDENTS / "index.html").read_text()
     bad = [x for x in ROWS if x["grade"] == "fails"]
     fails, rest = text.split('<h2 id="fails">')[1].split('<h2 id="unaffected">')
+    rest = rest.split('<h2 id="library">')[0]
     assert fails.count('<th scope="row">') == len(bad) and fails.startswith(f"Fails: {len(bad)} crates")
     assert rest.count('<th scope="row">') == len(ROWS) - len(bad) and rest.startswith(f"Not affected: {len(ROWS) - len(bad)} crates")
     assert f"lists {len(ROWS)} crates" in text and f"{len(bad)} call get_crate() or full_crate()" in text
