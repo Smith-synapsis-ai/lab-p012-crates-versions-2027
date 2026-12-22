@@ -1,0 +1,4 @@
+# Two small crates that depend on each other, for a dry run of cargo publish --workspace (repro.yml). They are never uploaded.
+[workspace]
+members = ["a", "b"]
+resolver = "2"

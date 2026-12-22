@@ -24,3 +24,7 @@ jobs:
         run: |
           rustc --version
           cargo test --manifest-path repro/rust/Cargo.toml -- --nocapture --test-threads=1
+      - name: Dry run of cargo publish --workspace on two test crates
+        run: |
+          cargo --version
+          cargo publish --workspace --dry-run --allow-dirty --manifest-path repro/workspace/Cargo.toml

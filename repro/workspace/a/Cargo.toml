@@ -1,0 +1,9 @@
+[package]
+name = "lab-p012-toy-a"
+version = "0.1.0"
+edition = "2021"
+description = "Test crate, never uploaded"
+license = "MIT"
+
+[dependencies]
+lab-p012-toy-b = { path = "../b", version = "0.1.0" }

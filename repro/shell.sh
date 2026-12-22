@@ -31,6 +31,7 @@ try microclaw 0 5 jq -r '
     | sort_by(split(".") | map(tonumber))
     | last // empty'
 try pocketjs 0 1 node -e 'const data = JSON.parse(require("fs").readFileSync(0, "utf8")); const version = data.versions.find(item => item.num === "1.0.19"); console.log(version.num)'
+try publish-crates 0 1 node -e 'const data = JSON.parse(require("fs").readFileSync(0, "utf8")); const f = async () => data.versions.map(({num, created_at, dl_path}) => ({version: num, created: new Date(created_at), dl_path})); f().then(v => console.log(v[0].version)).catch(err => { console.log(`Error: ${err}`); process.exit(1) })'
 try oak 0 1 python3 -c 'import json, sys; data = json.load(sys.stdin); print([(v["num"], v["yanked"], v["created_at"]) for v in data.get("versions", [])])'
 try llm-agents-nix 0 1 python3 -c '
 import json, sys

@@ -1,0 +1,6 @@
+[package]
+name = "lab-p012-toy-b"
+version = "0.1.0"
+edition = "2021"
+description = "Test crate, never uploaded"
+license = "MIT"

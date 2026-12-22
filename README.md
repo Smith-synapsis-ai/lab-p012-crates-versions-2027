@@ -23,7 +23,7 @@ It prints the file, the line and the rule. These are places to read, not verdict
 The grades come from reading the code, not from running it. Many places are release scripts, not the program that you install.
 
 <!-- table -->
-46 projects read. If nothing changes: 27 fail, 13 incomplete, 4 not affected, 2 fixed.
+47 projects read. If nothing changes: 28 fail, 13 incomplete, 4 not affected, 2 fixed.
 
 | Project | Grade | Rule | What is hit |
 |---|---|---|---|
@@ -54,6 +54,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Are we learning yet?](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/are-we-learning-yet/) | Fails | Through a library | build of the site |
 | [Hermes](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hermes/) | Fails | Lists are null | release script and publish workflows |
 | [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Lists are null | library |
+| [publish-crates](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/publish-crates/) | Fails | Lists are null | GitHub Action that publishes crates |
 | [Tauri](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri/) | Incomplete | Only 10 versions | schema server |
 | [oh-my-pi](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oh-my-pi/) | Incomplete | Lists are null | reading crates.io pages |
 | [OpenCLI](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/opencli/) | Incomplete | Lists are null | crates.io command |
@@ -81,6 +82,7 @@ The grades come from reading the code, not from running it. Many places are rele
 |---|---|
 | `scan.py` | finds the places that call the changed endpoints |
 | `data/projects/*.json` | one file per project: commit, places, grades, notes, links |
+| `data/publish-crates-users.json` | repositories whose workflows use the GitHub Action publish-crates, on 22 December 2026 |
 | `repro/` | the lines that read the answer, run on saved answers of crates.io (`repro.yml`) |
 | `tools/rescan.py` | once a day: are the lines still there? It never changes a grade (`rescan.yml`) |
 | `site/build_pages.py` | builds the site |
