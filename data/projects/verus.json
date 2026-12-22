@@ -1,0 +1,37 @@
+{
+ "repo": "verus-lang/verus",
+ "name": "Verus",
+ "stars": 4459,
+ "commit": "7ee8f9178e7a4163923c72a9478aa5876e48fb8c",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release tool",
+ "summary": "This hits the tool that publishes the Verus crates, not the verifier. Before it publishes, it calls get_crate() of the library crates_io_api to see whether the version exists. That call will return an error, and the tool stops with it.",
+ "fix": "Ask for the exact version instead, with an HTTP request to https://crates.io/api/v1/crates/{name}/{version}: 404 means not published. Or wait for a crates_io_api release that accepts null; we have not seen one.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "crates_io_api",
+ "sites": [
+  {
+   "file": "source/tools/bump_crate_versions/src/main.rs",
+   "line": 380,
+   "rule": "library",
+   "grade": "fails",
+   "text": "let metadata = crates_io_client.get_crate(&krate.name)?;",
+   "note": "The question mark passes the error on, so publishing stops here.",
+   "evidence": [
+    {
+     "file": "source/tools/bump_crate_versions/src/main.rs",
+     "line": 381,
+     "text": "let version_exists = metadata.versions.iter().any(|v| v.num == crate_version && !v.yanked);"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

@@ -1,0 +1,42 @@
+{
+ "repo": "saecki/crates.nvim",
+ "name": "crates.nvim",
+ "stars": 1134,
+ "commit": "c5c50753e2b067b0a78eb96e6b3abccd960f7b8d",
+ "read": "2026-12-22",
+ "grade": "fixed",
+ "grade_reason": "",
+ "where": "the plugin",
+ "summary": "Fixed on the main branch on 20 December 2026 (UTC). The plugin asks for include=categories,keywords,downloads and reads the versions from the sparse index. The last tagged release that GitHub lists, v0.7.1, is from May 2025, so a plugin manager that is pinned to a tag does not have the change yet.",
+ "fix": "Update to the main branch, or wait for the next release.",
+ "status": "fixed",
+ "fixed": "2026-12-20",
+ "searched": "2026-12-22",
+ "links": [
+  {
+   "label": "Issue 181",
+   "url": "https://github.com/saecki/crates.nvim/issues/181",
+   "state": "closed"
+  },
+  {
+   "label": "Pull request 182",
+   "url": "https://github.com/saecki/crates.nvim/pull/182",
+   "state": "merged"
+  }
+ ],
+ "repro": "",
+ "sites": [],
+ "proof": [
+  {
+   "file": "lua/crates/api.lua",
+   "line": 549,
+   "text": "local url = string.format(\"%s/crates/%s?include=categories,keywords,downloads\", API_ENDPOINT, name)"
+  },
+  {
+   "file": "lua/crates/api.lua",
+   "line": 323,
+   "text": "-- parse versions from sparse index file"
+  }
+ ],
+ "unread": []
+}

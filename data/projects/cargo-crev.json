@@ -1,0 +1,142 @@
+{
+ "repo": "crev-dev/cargo-crev",
+ "name": "cargo-crev",
+ "stars": 2346,
+ "commit": "e0e71f9dc2938c061ae0e99554caa8928d2299f1",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "download counts",
+ "summary": "cargo-crev gets download counts through get_crate() of the library crates_io_api, and that call will return an error. The code turns the error into \"no value\", so cargo-crev keeps running but has no download counts for crates it has not cached. For a crate in its cache it goes on using the old copy.",
+ "fix": "Read the total from ?include=downloads, and the count of one version from /crates/{name}/{version}. Or wait for a crates_io_api release that accepts null; we have not seen one.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "crates_io_api",
+ "sites": [
+  {
+   "file": "cargo-crev/src/crates_io.rs",
+   "line": 34,
+   "rule": "library",
+   "grade": "fails",
+   "text": "Ok(client.get_crate(crate_)?)",
+   "note": "The library cannot parse the answer.",
+   "evidence": [
+    {
+     "file": "cargo-crev/src/deps/scan.rs",
+     "line": 359,
+     "text": "crates_io.get_downloads_count(&pkg_name, pkg_version).ok()"
+    },
+    {
+     "file": "cargo-crev/src/crates_io.rs",
+     "line": 119,
+     "text": "Err(_e) => Ok(resp),"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 170,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 205,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 276,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 290,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let _crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 327,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let cargo_crate = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 493,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_second = repo.get_crate(&crate_second_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 545,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let dst_crate = repo.get_crate(&dst_crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 568,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let src_crate = repo.get_crate(&src_crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 620,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "cargo-crev/src/shared.rs",
+   "line": 631,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "let crate_ = repo.get_crate(&crate_id)?;",
+   "note": "Another function with the same name: it does not call crates.io through this library.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

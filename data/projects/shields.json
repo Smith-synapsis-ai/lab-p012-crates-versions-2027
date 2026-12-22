@@ -1,0 +1,48 @@
+{
+ "repo": "badges/shields",
+ "name": "Shields.io",
+ "stars": 27548,
+ "commit": "51869756dfc37e717306abea7fdbb46bcefd56cc",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "crates.io badges",
+ "summary": "The crates.io badges for downloads, licence, size, minimum Rust version and version all use one request with include=versions,downloads. From 1 February 2027 that request gets 400 Bad Request. The crates.io team opened an issue about it, and a pull request is open.",
+ "fix": "Ask for include=default_version,downloads. The open pull request does this and adds max_stable_version to the schema, because only the default version is in the new answer.",
+ "status": "pr-open",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [
+  {
+   "label": "Issue 12377",
+   "url": "https://github.com/badges/shields/issues/12377",
+   "state": "open"
+  },
+  {
+   "label": "Pull request 12378",
+   "url": "https://github.com/badges/shields/pull/12378",
+   "state": "open"
+  }
+ ],
+ "repro": "",
+ "sites": [
+  {
+   "file": "services/crates/crates-base.js",
+   "line": 44,
+   "rule": "include-400",
+   "grade": "fails",
+   "text": ": `https://crates.io/api/v1/crates/${crate}?include=versions,downloads`",
+   "note": "include=versions will be refused. A badge with a version in its address uses the other request and does not change.",
+   "evidence": [
+    {
+     "file": "services/crates/crates-base.js",
+     "line": 19,
+     "text": "versions: Joi.array().items(versionSchema).min(1).required(),"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

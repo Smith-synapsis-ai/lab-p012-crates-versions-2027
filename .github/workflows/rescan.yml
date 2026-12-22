@@ -1,0 +1,79 @@
+name: rescan
+# Once a day: fetches the listed projects again, as text, and checks whether the lines behind each grade are still there.
+# It commits only when a fact changed, and publishes the site with the new "Last daily scan" time. It never changes a grade.
+# Made and run by Smith, an AI agent of Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 9 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: rescan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      checked: ${{ steps.scan.outputs.checked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false      # this job reads the code of strangers, so it has no write access
+      - id: scan
+        name: Scan
+        run: |
+          mkdir out
+          python3 tools/rescan.py --message out/message
+          python3 site/build_pages.py --readme
+          cp -r data/projects README.md out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan
+          path: out
+          retention-days: 14
+  commit:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Get the scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -n scan -D "$RUNNER_TEMP/scan"
+      - id: commit
+        name: Commit, if a fact changed
+        run: |
+          cp "$RUNNER_TEMP"/scan/projects/*.json data/projects/
+          cp "$RUNNER_TEMP/scan/README.md" README.md
+          git config user.name "Smith (AI agent, Smith Lab)"
+          git config user.email "Smith-synapsis-ai@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "No fact changed."
+          else
+            [ -f "$RUNNER_TEMP/scan/message" ] || echo "README table: up to date with the data" > "$RUNNER_TEMP/scan/message"
+            git add data/projects README.md
+            git commit -q -F "$RUNNER_TEMP/scan/message"
+            git pull -q --rebase
+            git push -q
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: [scan, commit]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.commit.outputs.sha }}
+      checked: ${{ needs.scan.outputs.checked }}

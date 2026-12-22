@@ -1,0 +1,62 @@
+{
+ "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/workflows/repro.yml",
+ "date": "2026-12-22",
+ "results": {
+  "jq:cargo-semver-checks": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+  },
+  "jq:pest": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+  },
+  "jq:spin": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+  },
+  "jq:gptcommit": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "(no output)\nexit code 4"
+  },
+  "jq:time": {
+   "what": "We ran the line that reads the list, copied from the script.",
+   "output": "false\nexit code 1, so the workflow goes on to cargo publish"
+  },
+  "js:map": {
+   "what": "We ran the line that reads the list in Node.js.",
+   "output": "TypeError: Cannot read properties of null (reading 'map')"
+  },
+  "ruby:map": {
+   "what": "We ran the line that reads the list in Ruby.",
+   "output": "undefined method 'map' for nil (NoMethodError)"
+  },
+  "crates_io_api": {
+   "what": "We parsed the answer with serde into a type that has the three lists of CrateResponse in crates_io_api.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "tombi": {
+   "what": "We parsed the answer with serde into a type that has the same field name, the same plain list and the same serde default.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "trunk": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "cargo-vet": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "install-action": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "todo-or-die": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
+   "output": "invalid type: null, expected a sequence"
+  },
+  "nix-init": {
+   "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
+   "output": "invalid type: null, expected a sequence"
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "repo": "obi1kenobi/cargo-semver-checks",
+ "name": "cargo-semver-checks",
+ "stars": 1716,
+ "commit": "b343916fbf914a0029b1d0978ec043d0b38d62c0",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release script",
+ "summary": "This hits the release workflow, not the cargo-semver-checks command. A script asks crates.io which versions exist. On null, jq stops with \"Cannot iterate over null\" and exit code 5. The workflow accepts only 0 and 7, so the check that starts a release fails.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/$CRATE_NAME/versions?per_page=100. The jq line can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:cargo-semver-checks",
+ "sites": [
+  {
+   "file": "scripts/is_version_already_uploaded.sh",
+   "line": 35,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "2>/dev/null \"https://crates.io/api/v1/crates/$CRATE_NAME\" | \\",
+   "note": "The next line reads .versions[].num.",
+   "evidence": [
+    {
+     "file": "scripts/is_version_already_uploaded.sh",
+     "line": 36,
+     "text": "jq --exit-status -r .versions[].num \\"
+    },
+    {
+     "file": ".github/workflows/ci.yml",
+     "line": 2408,
+     "text": "exit \"$EXIT_CODE\""
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

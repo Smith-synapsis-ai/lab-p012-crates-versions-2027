@@ -1,0 +1,42 @@
+{
+ "repo": "trunk-rs/trunk",
+ "name": "Trunk",
+ "stars": 4456,
+ "commit": "9efd85c5019ceef6e166001c5b7a6817a787c92a",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "update check",
+ "summary": "The check for a newer Trunk release stops working. It reads the versions list of the answer into a type that does not accept null. Trunk writes the error to its debug log and carries on, so builds are not affected: users just stop hearing about new releases.",
+ "fix": "Ask for https://crates.io/api/v1/crates/{NAME}/versions?per_page=100 instead. That answer also has a versions list with num and yanked, so the rest of the code can stay. The first page holds the highest versions, and that is what the check needs.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "trunk",
+ "sites": [
+  {
+   "file": "src/version/enabled/mod.rs",
+   "line": 89,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": ".get(format!(\"https://crates.io/api/v1/crates/{NAME}\"))",
+   "note": "The answer goes into CrateResponse, where versions is a plain list.",
+   "evidence": [
+    {
+     "file": "src/version/enabled/mod.rs",
+     "line": 101,
+     "text": "versions: Vec<CrateVersion>,"
+    },
+    {
+     "file": "src/version/enabled/mod.rs",
+     "line": 42,
+     "text": "tracing::debug!(\"Failed to check for new version: {err}\");"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

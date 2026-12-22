@@ -1,0 +1,42 @@
+{
+ "repo": "zurawiki/gptcommit",
+ "name": "gptcommit",
+ "stars": 2409,
+ "commit": "fa421fb268656c283ed56987d437a94ca8c4ec6e",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release script",
+ "summary": "This hits the release workflow, not the gptcommit command. The script turns a missing list into an empty one, so jq prints nothing. But it runs jq with --exit-status, which then ends with exit code 4, and the workflow accepts only 0 and 7. So the check that starts a release fails.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/$CRATE_NAME/versions?per_page=100. The jq line can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:gptcommit",
+ "sites": [
+  {
+   "file": "scripts/is_version_already_uploaded.sh",
+   "line": 28,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "\"https://crates.io/api/v1/crates/$CRATE_NAME\" | \\",
+   "note": "The next line reads .versions, with an empty list for null.",
+   "evidence": [
+    {
+     "file": "scripts/is_version_already_uploaded.sh",
+     "line": 29,
+     "text": "jq --exit-status -r '(.versions // []) | .[].num' \\"
+    },
+    {
+     "file": ".github/workflows/ci.yml",
+     "line": 130,
+     "text": "exit \"$EXIT_CODE\""
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

@@ -1,0 +1,42 @@
+{
+ "repo": "spinframework/spin",
+ "name": "Spin",
+ "stars": 6610,
+ "commit": "61483f96832ebc6b56874faee77c2eeb668558af",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release script",
+ "summary": "This hits a release script, not Spin itself. The script looks for the newest published patch of a Wasmtime major version. On null, jq stops with an error, the function returns nothing, and unless you give the version yourself the script ends with \"wasmtime is not published on crates.io yet\", which is then not true.",
+ "fix": "Read the sparse index: curl https://index.crates.io/wa/sm/wasmtime | jq -r 'select(.yanked==false) | .vers'. It has all versions, one JSON object per line.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:spin",
+ "sites": [
+  {
+   "file": "scripts/wasmtime-release.sh",
+   "line": 57,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "\"https://crates.io/api/v1/crates/wasmtime\" |",
+   "note": "The next line reads .versions[].",
+   "evidence": [
+    {
+     "file": "scripts/wasmtime-release.sh",
+     "line": 58,
+     "text": "jq -r '.versions[] | select(.yanked==false) | .num') || return 0"
+    },
+    {
+     "file": "scripts/wasmtime-release.sh",
+     "line": 117,
+     "text": "[ -n \"$crates_version\" ] || die \"wasmtime is not published on crates.io yet\""
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

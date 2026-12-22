@@ -1,0 +1,37 @@
+{
+ "repo": "Mic92/nix-update",
+ "name": "nix-update",
+ "stars": 927,
+ "commit": "c0642193f0f4bd8b0c6698d5be2dd86bfbad24fe",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "version search",
+ "summary": "nix-update reads the unpaged list to find the newest version of a crate, and will see only the 10 highest versions. That is enough in the usual case. It is not enough when you ask for a version of an older line, for example with --version-regex, or when the 10 highest are all pre-releases or yanked.",
+ "fix": "Add ?per_page=100 and follow meta.next_page until it is null. Or read the sparse index.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "nix_update/version/crate.py",
+   "line": 21,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "crate_url = f\"https://crates.io/api/v1/crates/{package}/versions\"",
+   "note": "No per_page and no next page: from 1 February 2027 this sees 10 versions.",
+   "evidence": [
+    {
+     "file": "nix_update/version/crate.py",
+     "line": 25,
+     "text": "Version(version[\"num\"]) for version in data[\"versions\"] if not version[\"yanked\"]"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

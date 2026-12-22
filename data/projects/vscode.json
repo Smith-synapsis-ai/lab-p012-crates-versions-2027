@@ -1,0 +1,68 @@
+{
+ "repo": "microsoft/vscode",
+ "name": "Visual Studio Code",
+ "stars": 194662,
+ "commit": "f02500e890907487b987b54d8d5e2622c8864c5b",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "licence scan of the build, terminal suggestions",
+ "summary": "Two places. The licence scan of the build needs versions as a list. It has a guard for this, so the build does not crash, but each crate that it looks up is logged as \"CRATES.IO FAILED\" and ends up on the list of unresolved crates. In the editor, the terminal suggestions for a crate version (cargo add name@) will offer 10 versions instead of all.",
+ "fix": "Licence scan: ask for /crates/{name}/{version}, which has the licence and the repository of that version. Terminal suggestions: add ?per_page=100 to the address.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "build/azure-pipelines/oss/scan-licenses.ts",
+   "line": 307,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "path: `/api/v1/crates/${encodeURIComponent(name)}`,",
+   "note": "The guard needs an array and records a failure when it is null.",
+   "evidence": [
+    {
+     "file": "build/azure-pipelines/oss/scan-licenses.ts",
+     "line": 1627,
+     "text": "if (!Array.isArray(info.versions) || !info.crate || typeof info.crate.id !== 'string') {"
+    },
+    {
+     "file": "build/azure-pipelines/oss/scan-licenses.ts",
+     "line": 1630,
+     "text": "console.warn(`  CRATES.IO FAILED: ${p.name}@${p.version} -- unexpected response shape (no versions/crate)`);"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "build/azure-pipelines/oss/scan-licenses.ts",
+   "line": 299,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "* GET https://crates.io/api/v1/crates/<name> with the required User-Agent.",
+   "note": "A comment.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/terminal-suggest/src/completions/upstream/cargo.ts",
+   "line": 279,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "args: [\"-sfL\", `https://crates.io/api/v1/crates/${query}/versions`],",
+   "note": "No per_page: from 1 February 2027 this sees 10 versions.",
+   "evidence": [
+    {
+     "file": "extensions/terminal-suggest/src/completions/upstream/cargo.ts",
+     "line": 283,
+     "text": "return json.versions.map((version) => ({"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

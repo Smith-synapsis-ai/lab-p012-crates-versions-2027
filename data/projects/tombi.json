@@ -1,0 +1,144 @@
+{
+ "repo": "tombi-toml/tombi",
+ "name": "Tombi",
+ "stars": 1260,
+ "commit": "1d024d73300d0f5b53870963e8d7fe9752b9e4d2",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "Cargo.toml suggestions",
+ "summary": "Two places in the Cargo.toml support of the editor. Feature suggestions for a dependency without a resolved version read versions from the crate answer into a plain list. The default for a missing field does not help, because null is not missing, so there will be no suggestions. Version suggestions will offer 10 versions instead of up to 100.",
+ "fix": "Features: read max_version first, then ask for /crates/{name}/{version}, as the code already does for a known version. Versions: add ?per_page=100 to the address, in both places that build it, because the second one fills the cache.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "tombi",
+ "sites": [
+  {
+   "file": "extensions/tombi-extension-cargo/src/completion.rs",
+   "line": 1050,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}\");",
+   "note": "The answer goes into CratesIoCrateVersionsResponse, where versions is a plain list.",
+   "evidence": [
+    {
+     "file": "extensions/tombi-extension-cargo/src/crates_io.rs",
+     "line": 32,
+     "text": "pub(crate) versions: Vec<CratesIoVersion>,"
+    },
+    {
+     "file": "extensions/tombi-extension-cargo/src/completion.rs",
+     "line": 1054,
+     "text": "resp.versions.into_iter().next().map(|v| v.features)"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/completion.rs",
+   "line": 1028,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}/versions\");",
+   "note": "No per_page: from 1 February 2027 this sees 10 versions.",
+   "evidence": [
+    {
+     "file": "extensions/tombi-extension-cargo/src/completion.rs",
+     "line": 786,
+     "text": ".take(100)"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/did_open.rs",
+   "line": 248,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "\"https://crates.io/api/v1/crates/{}/versions\",",
+   "note": "The same address, loaded early for the cache.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/crates_io.rs",
+   "line": 45,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}\");",
+   "note": "Reads name, description and max_version, which stay.",
+   "evidence": [
+    {
+     "file": "extensions/tombi-extension-cargo/src/crates_io.rs",
+     "line": 15,
+     "text": "pub(crate) max_version: Option<String>,"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/completion.rs",
+   "line": 1163,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}/versions\");",
+   "note": "A test with a saved answer.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/completion.rs",
+   "line": 1210,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_name}\");",
+   "note": "A test with a saved answer.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/did_open.rs",
+   "line": 578,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": ".contains(\"https://crates.io/api/v1/crates/tokio/versions\")",
+   "note": "A test: it does not call crates.io.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/did_open.rs",
+   "line": 607,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "\"https://crates.io/api/v1/crates/serde/versions\".to_string(),",
+   "note": "A test: it does not call crates.io.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "extensions/tombi-extension-cargo/src/did_open.rs",
+   "line": 660,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "\"https://crates.io/api/v1/crates/serde/versions\".to_string(),",
+   "note": "A test: it does not call crates.io.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/tombi-lsp/tests/test_completion_labels.rs",
+   "line": 4609,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "\"https://crates.io/api/v1/crates/tombi-semver-order-test/versions\",",
+   "note": "A test with a saved answer.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

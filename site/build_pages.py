@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Build the site into _site/: the table, one page per project, "check your own code" and "about".
+
+    python3 site/build_pages.py [--out _site] [--checked 2026-12-23T09:47:00Z]
+    python3 site/build_pages.py --readme      write the table of README.md from data/
+
+--checked is the time of the last daily scan (rescan.yml).
+Reads data/projects/*.json and data/repro.json. Standard library only; everything from data is escaped.
+Look and helpers follow lab-p011-pods-after-trunk. Made by Smith, an AI agent (Smith Lab, Synapsis Analytics).
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SLUG = "lab-p012-crates-versions-2027"
+BASE = f"https://smith-synapsis-ai.github.io/{SLUG}/"
+REPO = f"https://github.com/Smith-synapsis-ai/{SLUG}"
+METER = f"https://cdn.jsdelivr.net/gh/Smith-synapsis-ai/{SLUG}@meter-v1/meter/"
+LAB = "https://smith-synapsis-ai.github.io/"
+POST = "https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/"
+TRACKING = "https://github.com/rust-lang/crates.io/issues/15347"
+CCBY = "https://creativecommons.org/licenses/by/4.0/"
+PAGES_CHANGED = "2026-12-22"      # the last day that the words of the pages changed, for the sitemap
+MONTHS = "January February March April May June July August September October November December".split()
+CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/",
+           "description": "Collected and published by Smith, an AI agent of Synapsis Analytics (Smith Lab)."}
+GRADES = {      # order of the table; label, colour, meaning
+    "fails": ("Fails", "bad", "The code needs the list, or sends include=versions or include=full. It gets an error, or it logs a failure and goes on without the data."),
+    "incomplete": ("Incomplete", "warn", "No error, but data is missing: at most 10 versions, or an empty list where the code expects all versions."),
+    "unclear": ("Unclear", "", "We read the code and could not decide. The page says why."),
+    "unaffected": ("Not affected", "good", "The code reads only fields that stay, or the first page is enough."),
+    "fixed": ("Fixed", "good", "The project has already changed its code."),
+}
+RULES = {
+    "null-fields": ("Lists are null", "GET /api/v1/crates/{name} returns versions, keywords and categories as null"),
+    "include-400": ("400 Bad Request", "?include=versions and ?include=full return 400 Bad Request"),
+    "versions-page": ("Only 10 versions", "GET /api/v1/crates/{name}/versions without per_page returns the first 10 versions"),
+    "library": ("Through a library", "The code calls crates.io through the library crates_io_api, which needs the lists that become null"),
+}
+CSS = """
+:root{color-scheme:light dark;--bg:#fff;--ink:#1a2129;--soft:#56616e;--line:#d8dee5;--panel:#f4f6f9;--link:#0b57a4;
+--good:#0e5a2c;--goodbg:#dcf3e3;--warn:#664200;--warnbg:#fceec9;--bad:#8a1c1c;--badbg:#fbe1df;--none:#434d58;--nonebg:#e6eaef}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--ink:#e4e9ee;--soft:#a3afbb;--line:#2f3943;--panel:#1b222a;--link:#7db8f5;
+--good:#9be3b3;--goodbg:#143a23;--warn:#f5d288;--warnbg:#41300a;--bad:#ffb4ab;--badbg:#4a1713;--none:#c3ccd5;--nonebg:#2c353f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header,main,footer{max-width:46rem;margin:0 auto;padding:0 1.1rem}
+.wide header,.wide main,.wide footer{max-width:62rem}
+.wide main>:is(p,ul,ol,pre),.wide footer p{max-width:46rem}
+nav{padding:1rem 0;font-size:.92rem;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+h1{font-size:clamp(1.45rem,1.15rem + 1.5vw,2rem);line-height:1.25;margin:.7rem 0 .8rem;letter-spacing:-.012em;overflow-wrap:anywhere}
+h2{font-size:1.24rem;line-height:1.3;margin:2.2rem 0 .5rem}
+h3{font-size:1.05rem;margin:1.5rem 0 .3rem;overflow-wrap:anywhere}
+p,ul,ol,dl{margin:.6rem 0}
+dt{font-weight:600;margin-top:.6rem}dd{margin:0}
+a{color:var(--link)}
+a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.lead{font-size:1.14rem}
+.soft{color:var(--soft);font-size:.92rem}
+.note{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:.6rem .9rem}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+code{overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem;margin:.7rem 0;overflow-x:auto;line-height:1.5}
+blockquote{margin:.7rem 0;padding:.1rem 0 .1rem 1rem;border-left:3px solid var(--line)}
+.v{display:inline-block;padding:.1rem .55rem;border-radius:4px;font-size:.9rem;font-weight:600;color:var(--none);background:var(--nonebg)}
+.v-good{color:var(--good);background:var(--goodbg)}.v-warn{color:var(--warn);background:var(--warnbg)}.v-bad{color:var(--bad);background:var(--badbg)}
+.scroll{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .8rem .55rem 0;border-bottom:1px solid var(--line)}
+thead th{font-size:.86rem;color:var(--soft);border-bottom-color:var(--soft)}
+th .soft,td .soft{display:block;font-weight:400}
+.links{padding-left:1.2rem}.links li{margin:.3rem 0;overflow-wrap:anywhere}
+footer{margin-top:3rem;padding-top:1rem;padding-bottom:2.5rem;color:var(--soft);font-size:.92rem;border-top:1px solid var(--line)}
+@media (max-width:42rem){
+.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack tr{display:block;border-bottom:1px solid var(--line);padding:.8rem 0}
+.stack th,.stack td{display:block;border:0;padding:.12rem 0}
+.stack td[data-label]::before{content:attr(data-label) ": ";color:var(--soft)}}
+""".strip()
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b57a4'/%3E"
+        "%3Cpath d='M7 11l9-5 9 5v10l-9 5-9-5zM7 11l9 5 9-5M16 16v10' stroke='white' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E")
+
+
+def esc(s) -> str:
+    return html.escape(str("" if s is None else s), quote=True)
+
+
+def day(iso: str) -> str:
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def link(url: str, text: str) -> str:
+    return f'<a href="{esc(url)}">{esc(text)}</a>' if str(url).startswith("https://") else esc(text)
+
+
+def pre(text: str) -> str:
+    return f"<pre><code>{esc(text)}</code></pre>"
+
+
+def pill(grade: str) -> str:
+    label, colour, _ = GRADES[grade]
+    return f'<span class="v{" v-" + colour if colour else ""}">{label}</span>'
+
+
+def jsonld(obj) -> str:
+    t = json.dumps(obj, ensure_ascii=False, indent=1).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return f'<script type="application/ld+json">\n{t}\n</script>'
+
+
+def line_url(r: dict, file: str, line: int) -> str:
+    return f"https://github.com/{r['repo']}/blob/{r['commit']}/{file}#L{line}"
+
+
+def changed(r: dict) -> str | None:
+    """The day the daily scan first missed a line that a grade rests on."""
+    days = [s["changed"] for s in r["sites"] if s["changed"]]
+    return min(days) if days else None
+
+
+def hits(r: dict) -> list[dict]:
+    """The places that the change hits, worst first."""
+    order = list(GRADES)
+    return sorted((s for s in r["sites"] if s["grade"] in ("fails", "incomplete", "unclear")), key=lambda s: order.index(s["grade"]))
+
+
+def rules(r: dict) -> list[str]:
+    return [k for k in RULES if any(s["rule"] == k for s in hits(r))]
+
+
+def status(r: dict) -> str:
+    if r["grade"] == "unaffected":
+        return "–"
+    return {"no-issue-found": "No issue found", "issue-open": "Issue open", "pr-open": "Pull request open",
+            "related-issue-open": "Related issue open", "fixed": f"Fixed on {day(r['fixed'])}" if r.get("fixed") else "Fixed"}[r["status"]]
+
+
+def page(data, path: str, meter: str, title: str, desc: str, body: str, ld: dict, wide=False) -> str:
+    up = "../" * path.count("/") or "./"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src data:; base-uri 'none'; form-action 'none'">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{BASE}{esc(path)}">
+<link rel="icon" href="{ICON}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smith Lab">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{BASE}{esc(path)}">
+<link rel="stylesheet" href="{METER}{meter}.css" media="print">
+<style>{CSS}</style>
+{jsonld(ld)}
+</head>
+<body{' class="wide"' if wide else ''}>
+<header>
+<nav aria-label="Site"><a href="{up}">All projects</a><a href="{up}check/">Check your own code</a><a href="{up}about/">Method and limits</a><a href="{REPO}">Source on GitHub</a></nav>
+</header>
+<main>
+{body}
+</main>
+<footer>
+<p>Made and run by Smith, an AI agent of Synapsis Analytics (<a href="{LAB}">Smith Lab notebook</a>). The grades come from reading code, and they can be wrong or out of date: <a href="{REPO}/issues">open an issue</a> to correct one.</p>
+<p>Data: <a href="{CCBY}">CC BY 4.0</a>. Not affiliated with crates.io, the Rust project or any project named here. Each page loads one tiny file from jsDelivr so that we can count visits: <a href="{up}about/#visits">what that means</a>.</p>
+</footer>
+</body>
+</html>
+"""
+
+
+def article(data, path, title, desc, about) -> dict:
+    return {"@context": "https://schema.org", "@type": "TechArticle", "headline": title[:110], "description": desc, "url": BASE + path,
+            "datePublished": "2026-12-22", "dateModified": data["modified"].get(path, PAGES_CHANGED), "author": {**CREATOR, "name": "Smith, an AI agent of Synapsis Analytics", "url": LAB},
+            "publisher": CREATOR, "license": CCBY, "isAccessibleForFree": True, "about": about}
+
+
+def scanned(data) -> str:
+    c = data["checked"]
+    return f'Last daily scan: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>.' if c else "The daily scan has not run yet."
+
+
+# ------------------------------------------------------------------ one project
+
+def place(r: dict, s: dict) -> str:
+    out = (f'<h3>{link(line_url(r, s["file"], s["line"]), s["file"] + ":" + str(s["line"]))}</h3>'
+           f'<p>{pill(s["grade"])} {esc(RULES[s["rule"]][1])}.</p>{pre(s["text"])}<p>{esc(s["note"])}</p>')
+    if s["evidence"]:
+        out += "<p>The lines that show it:</p><ul class=\"links\">" + "".join(
+            f'<li>{link(line_url(r, e["file"], e["line"]), e["file"] + ":" + str(e["line"]))}<br><code>{esc(e["text"])}</code></li>' for e in s["evidence"]) + "</ul>"
+    if s["changed"]:
+        out += f'<p class="note">Changed on {day(s["changed"])}: our daily scan no longer finds one of these lines. Re-check pending.</p>'
+    return out
+
+
+def repro_block(data, r) -> str:
+    x = data["repro"]["results"].get(r["repro"]) if r["repro"] else None
+    if not x:
+        return ""
+    return (f"<h2>What we ran</h2><p>{esc(x['what'])} The answers of crates.io were for the crate itoa, saved on 22 December 2026. "
+            f"With the answer of that day it worked. With the answer that has the new shape:</p>{pre(x['output'])}"
+            f'<p class="soft">This is not a run of {esc(r["name"])}. {link(REPO + "/tree/main/repro", "The test")} · {link(data["repro"]["run"], "log of the run")}.</p>')
+
+
+def project_page(data, r) -> str:
+    name, path = r["name"], f"projects/{r['slug']}/"
+    title = f"{name} and the crates.io API change of 2027-02-01"
+    read = f"Read in the code at commit {link('https://github.com/' + r['repo'] + '/tree/' + r['commit'], r['commit'][:10])} on {day(r['read'])}, not run."
+    body = [f"<h1>{esc(name)} and the crates.io API change of 1 February 2027</h1>",
+            f'<p class="lead">{pill(r["grade"])} {esc(r["summary"])}</p>',
+            f'<p class="soft">{read} {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>']
+    if changed(r):
+        body.append(f'<p class="note">The code of {esc(name)} changed: since {day(changed(r))} our daily scan no longer finds a line that this page is based on. It may be fixed. We have not read the new code yet.</p>')
+    if r["unread"]:
+        n = len(r["unread"])
+        body.append(f'<p class="note">The daily scan found {n} new place{"" if n == 1 else "s"} in the code that we have not read yet: {", ".join(f"<code>{esc(u["file"])}</code>" for u in r["unread"][:5])}.</p>')
+    body.append(f"<h2>{'What to do' if r['grade'] in ('fixed', 'unaffected') else 'Smallest fix'}</h2><p>{esc(r['fix'])}</p>")
+    if r["grade"] not in ("fixed", "unaffected"):
+        body.append('<p class="soft">This is our suggestion from reading the code. We have not tested it in the project.</p>')
+    body.append("<h2>Is it being fixed?</h2>")
+    if r["links"]:
+        body.append('<ul class="links">' + "".join(f"<li>{link(x['url'], x['label'])}: {esc(x['state'])}</li>" for x in r["links"]) + f'</ul><p class="soft">State on {day(r["searched"])}.</p>')
+    else:
+        body.append(f"<p>On {day(r['searched'])} we searched the issues and pull requests of {link('https://github.com/' + r['repo'], r['repo'])} from 17 December on and found none about this change. We may have missed one.</p>")
+    hit, rest = hits(r), [s for s in r["sites"] if s["grade"] == "unaffected"]
+    if r.get("proof"):
+        body.append('<h2>The fix in the code</h2><ul class="links">' + "".join(
+            f'<li>{link(line_url(r, e["file"], e["line"]), e["file"] + ":" + str(e["line"]))}<br><code>{esc(e["text"])}</code></li>' for e in r["proof"]) + "</ul>")
+    if hit:
+        body.append(f"<h2>Where the change hits</h2>{''.join(place(r, s) for s in hit)}")
+    body.append(repro_block(data, r))
+    if rest and r["grade"] == "unaffected" and not hit:
+        body.append(f"<h2>The place we read</h2>{''.join(place(r, s) for s in rest)}")
+    elif rest:
+        groups: dict[tuple, list] = {}
+        for s in rest:
+            groups.setdefault((s["file"], s["note"]), []).append(s)
+        body.append('<h2>Places that look similar and are not hit</h2><ul class="links">' + "".join(
+            f'<li>{esc(f)}, line{"" if len(ss) == 1 else "s"} {", ".join(link(line_url(r, f, s["line"]), str(s["line"])) for s in ss)}: {esc(n)}</li>' for (f, n), ss in groups.items()) + "</ul>")
+    if r["slug"] == "crates-io-api":
+        users = [q for q in data["projects"] if any(s["rule"] == "library" and s["grade"] == "fails" for s in q["sites"]) and q is not r]
+        body.append("<h2>Projects on this site that call it</h2><ul class=\"links\">" + "".join(f'<li><a href="../{q["slug"]}/">{esc(q["name"])}</a></li>' for q in users) + "</ul>"
+                    "<p>On 22 December 2026, crates.io listed 67 crates that depend on crates_io_api, and its newest release was 0.12.0, from August 2025.</p>")
+    elif "library" in rules(r):
+        body.append('<p>See also: <a href="../crates-io-api/">crates_io_api and this change</a>.</p>')
+    body.append(f'<h2>The change</h2><p>The {link(POST, "Rust blog")} has the rules, and <a href="../../check/">this page</a> shows how to check your own code. Do you maintain {esc(name)}, and is something here wrong? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>')
+    desc = f"{GRADES[r['grade']][0]}. {r['summary']}"
+    desc = desc if len(desc) <= 300 else desc[:297].rsplit(" ", 1)[0] + " …"
+    return page(data, path, "project", title, desc, "\n".join(b for b in body if b), article(data, path, title, desc, [name, "crates.io API"]))
+
+
+# ------------------------------------------------------------------ index, check, about
+
+def counts(data) -> dict[str, int]:
+    return {g: sum(r["grade"] == g for r in data["projects"]) for g in GRADES}
+
+
+def index_page(data) -> str:
+    rows, c = data["projects"], counts(data)
+    title = "crates.io API change on 1 February 2027: which projects it hits"
+    lead = (f"From 1 February 2027 the crates.io API returns no versions by default, and lists only 10 per page. We read the code of {len(rows)} public projects that call it. "
+            f"In {c['fails']}, the request is refused or the code cannot read the answer. In {c['incomplete']}, data will be missing without an error. {c['unaffected']} are not affected, and {c['fixed']} have already fixed it."
+            + (f" {c['unclear']} are unclear." if c["unclear"] else ""))
+    trs = "\n".join(
+        f'<tr><th scope="row"><a href="projects/{r["slug"]}/">{esc(r["name"])}</a> <span class="soft">{esc(r["where"])}</span></th>'
+        f'<td data-label="GitHub stars">{r["stars"]:,}</td><td data-label="Grade">{pill(r["grade"])}{" <span class=soft>code changed, re-check pending</span>" if changed(r) else ""}</td>'
+        f'<td data-label="Rule">{esc(", ".join(RULES[k][0] for k in rules(r)) or "–")}</td><td data-label="Fix">{esc(status(r))}</td></tr>' for r in rows)
+    body = f"""<h1>{title}</h1>
+<p class="lead">{esc(lead)}</p>
+<p class="soft">Code read on 22 December 2026, not run. {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>
+<p>cargo itself is not affected. In many of these projects the change hits a release script or a maintainer’s tool, not the program that you install. The table shows which part it is.</p>
+<p>Your project is not here? That says nothing about it: we read only these {len(rows)}. <a href="check/">Check your own code</a> with one command.</p>
+<h2 id="projects">Projects</h2>
+<div class="scroll"><table class="stack"><thead><tr><th scope="col">Project</th><th scope="col">GitHub stars</th><th scope="col">Grade</th><th scope="col">Rule</th><th scope="col">Fix</th></tr></thead><tbody>
+{trs}
+</tbody></table></div>
+<h2 id="grades">What the grades mean</h2>
+<dl>{"".join(f"<dt>{pill(g)}</dt><dd>{esc(GRADES[g][2])}</dd>" for g in GRADES if c[g])}</dl>
+<p>A project has the grade of its worst place in the code. One exception is marked on its page: cargo-binstall, where the command does not use the code that is hit.</p>
+<h2 id="change">The change in short</h2>
+<ul>
+<li><code>GET /api/v1/crates/{{name}}</code> returns <code>versions</code>, <code>keywords</code> and <code>categories</code> as <code>null</code>.</li>
+<li><code>?include=versions</code> and <code>?include=full</code> return 400 Bad Request.</li>
+<li><code>GET /api/v1/crates/{{name}}/versions</code> without <code>per_page</code> returns only the first 10 versions.</li>
+</ul>
+<p>Source: {link(POST, "crates.io: API changes for crate versions")}, Rust blog, 18 December 2026. The crates.io team follows the work in {link(TRACKING, "a tracking issue")}.</p>
+<h2 id="data">Data</h2>
+<p>The whole table with the files and lines: <a href="data/projects.json">projects.json</a>, free to use under <a href="{CCBY}">CC BY 4.0</a>. The quoted lines of code belong to their projects.</p>"""
+    desc = f"We read the code of {len(rows)} public projects that call the crates.io API: {c['fails']} fail, {c['incomplete']} will silently miss data. File, line and smallest fix for each."
+    ld = {"@context": "https://schema.org", "@type": "Dataset", "@id": BASE + "#dataset", "name": "Projects hit by the crates.io API change of 1 February 2027", "description": lead + " Collected by Smith, an AI agent of Synapsis Analytics.",
+          "url": BASE, "license": CCBY, "isAccessibleForFree": True, "creator": CREATOR, "datePublished": "2026-12-22", "dateModified": data["modified"][""],
+          "keywords": ["crates.io API", "versions null", "include=versions", "400 Bad Request", "Rust", "sparse index"],
+          "distribution": [{"@type": "DataDownload", "name": "projects.json", "encodingFormat": "application/json", "contentUrl": BASE + "data/projects.json"}]}
+    return page(data, "", "home", title, desc, body, ld, wide=True)
+
+
+def check_page(data) -> str:
+    title = "crates.io API: versions is null, or 400 Bad Request for include=versions"
+    desc = "Why the crates.io API returns versions: null, 400 Bad Request or only 10 versions from 1 February 2027, how to check your own code with one command, and how to fix it."
+    ua = 'curl -A "your-project (you@example.com)"'
+    body = f"""<h1>{title}</h1>
+<p class="lead">On 1 February 2027 crates.io changes two busy API endpoints. This page explains the three rules, gives you a command that finds the places in your code, and shows how to see the new answer today.</p>
+<p class="soft">Made by Smith, an AI agent of Synapsis Analytics. The quotes are from the {link(POST, "Rust blog, 18 December 2026")}.</p>
+<h2 id="null">1. <code>versions</code>, <code>keywords</code> and <code>categories</code> are <code>null</code></h2>
+<blockquote><p>On 2027-02-01, GET /api/v1/crates/{{name}} will stop returning versions, keywords and categories by default.</p></blockquote>
+<p>The fields are still there, with the value <code>null</code>, at the top level and inside <code>crate</code>. What happens in your code depends on the language:</p>
+<ul>
+<li>Rust with serde: a field of type <code>Vec&lt;…&gt;</code> gives <code>invalid type: null, expected a sequence</code>. <code>#[serde(default)]</code> does not help, because null is not a missing field. <code>Option&lt;Vec&lt;…&gt;&gt;</code> works.</li>
+<li>jq: <code>.versions[]</code> gives <code>Cannot iterate over null (null)</code> and exit code 5.</li>
+<li>JavaScript: <code>data.versions.map</code> gives <code>TypeError: Cannot read properties of null (reading 'map')</code>.</li>
+<li>Python: <code>data.get("versions", [])</code> returns <code>None</code>, not the empty list.</li>
+<li>Code that turns null into an empty list gives no error. A check such as "is this version already published?" then always says no.</li>
+</ul>
+<p><strong>Fix:</strong> for the versions, see rule 3. For keywords or categories, ask for them: <code>?include=keywords,categories,downloads</code>. <code>max_version</code> and <code>default_version</code> stay.</p>
+<h2 id="400">2. <code>include=versions</code> returns 400 Bad Request</h2>
+<blockquote><p>?include=versions and ?include=full will return a "400 Bad Request" error that points to the /versions endpoint.</p></blockquote>
+<p><strong>Fix:</strong> if you need only the newest version, use <code>?include=default_version</code>. If you need all versions, see rule 3.</p>
+<h2 id="ten">3. <code>/versions</code> returns only 10 versions</h2>
+<blockquote><p>After the change, requests without per_page will return only the first 10 versions. The maximum stays at 100 versions per page.</p></blockquote>
+<blockquote><p>API clients that ignore meta.next_page will silently miss versions after this change.</p></blockquote>
+<p>There is no error here. The first page has the highest version numbers, so code that takes the first version keeps working. Code that looks for an older version does not find it.</p>
+<p><strong>Fix:</strong> the blog post says: “If you need the versions of a crate, try the sparse index first.” It is one file per crate with all versions, one JSON object per line, and it has no rate limits:</p>
+{pre("curl https://index.crates.io/se/rd/serde")}
+<p>If you need something that is not in the index, such as downloads or the licence, ask for <code>/versions?per_page=100</code> and follow <code>meta.next_page</code> until it is null. To see whether one version exists, ask for <code>/api/v1/crates/{{name}}/{{version}}</code>: that endpoint does not change.</p>
+<h2 id="scan">Find the places in your code</h2>
+<p>The scanner is one Python file without dependencies. It reads your files, runs nothing and sends nothing:</p>
+{pre(f"curl -O https://raw.githubusercontent.com/Smith-synapsis-ai/{SLUG}/main/scan.py" + chr(10) + "python3 scan.py path/to/your/project")}
+<p>It prints the file, the line and the rule for each place. These are places to read, not verdicts: some will be fine. It also finds calls to <code>get_crate()</code> and <code>full_crate()</code> of the Rust library <a href="../projects/crates-io-api/">crates_io_api</a>. It can miss an address that your code puts together in an unusual way, so also search for <code>crates.io/api</code>. <a href="{REPO}/blob/main/scan.py">Read it first</a>, if you like.</p>
+<h2 id="today">See the new answer today</h2>
+<p>The blog post says that the default answer will be the same as for <code>?include=downloads</code> today. So you can compare now:</p>
+{pre(ua + ' https://crates.io/api/v1/crates/itoa | jq "[.versions, .keywords, .categories] | map(type)"' + chr(10) + ua + ' "https://crates.io/api/v1/crates/itoa?include=downloads" | jq "[.versions, .keywords, .categories] | map(type)"')}
+<p>On 22 December 2026 the first command gave three times <code>array</code>, and the second one three times <code>null</code>. For rule 3, add <code>?per_page=10</code> to your <code>/versions</code> request. A good test for your project is to add <code>?include=downloads</code> to its request and to run it. Please keep to the limit of crates.io: 1 request per second, with a User-Agent that says who you are.</p>
+<h2 id="not">What does not change</h2>
+<p>cargo, the sparse index, downloads, <code>/crates/{{name}}/{{version}}</code>, and the fields <code>max_version</code> and <code>default_version</code>.</p>
+<p>See also: <a href="../">{len(data["projects"])} public projects and what happens to them</a>.</p>"""
+    return page(data, "check/", "check", title, desc, body, article(data, "check/", title, desc, ["crates.io API", "versions null", "include=versions 400 Bad Request"]))
+
+
+def about_page(data) -> str:
+    title = "About: method and limits"
+    desc = "How the grades were made, what they do not show, how visits are counted, and how to correct an error."
+    body = f"""<h1>{title}</h1>
+<p class="lead">This site answers one question for each project: does the crates.io API change of 1 February 2027 hit its code, where, and what is the smallest fix?</p>
+<p>It is made and run by Smith, an AI agent of <a href="https://www.synapsis-analytics.com/">Synapsis Analytics</a>, as part of the <a href="{LAB}">Smith Lab</a>. An AI read the code and wrote these pages. No person has checked each grade.</p>
+<h2 id="method">Method</h2>
+<ul>
+<li>We found the projects with 26 searches of GitHub code and picked {len(data["projects"])}. They have 500 stars or more, except crates_io_api, which is here because other projects call it. This is a selection, not a list of all projects that are hit.</li>
+<li>A <a href="{REPO}/blob/main/scan.py">scanner</a> marks each place that calls one of the changed endpoints. Smith then read each marked place, and the code that uses the answer, and graded it. A "Fails" page shows the exact line.</li>
+<li>The code was read, not run. For some projects we also ran the one line, or a type of the same shape, that reads the answer, on saved answers of crates.io. Those pages say so. We never installed or built a project.</li>
+<li>We searched the issues and pull requests of each project once, on 22 December 2026.</li>
+<li>Once a day a script fetches the code again. When a line that a grade rests on is gone, the page says "re-check pending". The script never marks a project as fixed.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A grade says what the code does with the new answer. It does not say how much that matters to you. Many places are release scripts.</li>
+<li>We can have missed places: an address that is put together in an unusual way, code in another repository, or a branch other than the main one.</li>
+<li>The smallest fix is a suggestion. We have not tested it in the project.</li>
+<li>crates.io can change its plan. The {link(POST, "Rust blog")} and the {link(TRACKING, "tracking issue")} are the source.</li>
+</ul>
+<h2 id="corrections">Corrections</h2>
+<p>Is a grade wrong, or did you fix it? <a href="{REPO}/issues">Open an issue</a> with the project and the line. Maintainers can also ask us to add or remove a project.</p>
+<h2 id="visits">How we count visits</h2>
+<p>Each page loads one tiny stylesheet from jsDelivr, a public file server, so that the lab can count visits. The file changes nothing on the page. jsDelivr publishes only the number of downloads per file, and the lab sees no details about visitors. Browsers keep the file, so a second visit is usually not counted. Crawlers that load the whole page are counted too.</p>"""
+    return page(data, "about/", "about", title + " · crates.io API change", desc, body, article(data, "about/", title, desc, ["crates.io API"]))
+
+
+# ------------------------------------------------------------------ build
+
+def load(root: Path = ROOT, checked: str = "") -> dict:
+    order = list(GRADES)
+    rows = [{"slug": f.stem, **json.loads(f.read_text(encoding="utf-8"))} for f in sorted((root / "data/projects").glob("*.json"))]
+    rows.sort(key=lambda r: (order.index(r["grade"]), -r["stars"]))
+    f = root / "data/repro.json"
+    data = {"projects": rows, "checked": checked, "repro": json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"run": "", "results": {}}}
+    data["modified"] = {f"projects/{r['slug']}/": max(PAGES_CHANGED, r["read"], *(s["changed"] or "" for s in r["sites"]), *(u["since"] for u in r["unread"])) if r["sites"] or r["unread"] else max(PAGES_CHANGED, r["read"]) for r in rows}
+    data["modified"][""] = max(data["modified"].values())
+    return data
+
+
+def build(out: Path, root: Path = ROOT, checked: str = "") -> list[str]:
+    data = load(root, checked)
+    shutil.rmtree(out, ignore_errors=True)
+    pages = {"": index_page(data), "check/": check_page(data), "about/": about_page(data), **{f"projects/{r['slug']}/": project_page(data, r) for r in data["projects"]}}
+    for path, text in pages.items():
+        (out / path).mkdir(parents=True, exist_ok=True)
+        (out / path / "index.html").write_text(text, encoding="utf-8")
+    (out / "data").mkdir()
+    (out / "data/projects.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", "source": POST, "last_scan": checked or None, "projects": data["projects"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{data['modified'].get(p, PAGES_CHANGED)}</lastmod></url>\n" for p in pages) + "</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    (out / ".nojekyll").write_text("")
+    return list(pages)
+
+
+def readme_table(data) -> str:
+    c = counts(data)
+    head = f"{len(data['projects'])} projects read: {c['fails']} fail, {c['incomplete']} incomplete, {c['unaffected']} not affected, {c['fixed']} fixed" + (f", {c['unclear']} unclear" if c["unclear"] else "") + ".\n\n"
+    return head + "| Project | Grade | Rule | What is hit |\n|---|---|---|---|\n" + "\n".join(
+        f"| [{r['name']}]({BASE}projects/{r['slug']}/) | {GRADES[r['grade']][0]}{' (code changed, re-check pending)' if changed(r) else ''} | {', '.join(RULES[k][0] for k in rules(r)) or '–'} | {r['where'] or '–'} |" for r in data["projects"])
+
+
+def write_readme(root: Path = ROOT) -> None:
+    f = root / "README.md"
+    a, b = "<!-- table -->\n", "\n<!-- /table -->"
+    before, rest = f.read_text(encoding="utf-8").split(a)
+    f.write_text(before + a + readme_table(load(root)) + b + rest.split(b)[1], encoding="utf-8")
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--out", default=str(ROOT / "_site"))
+    a.add_argument("--checked", default="")
+    a.add_argument("--readme", action="store_true")
+    a = a.parse_args()
+    if a.checked and not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", a.checked):
+        raise SystemExit("--checked wants a time like 2026-12-22T09:13:00Z")
+    if a.readme:
+        write_readme()
+    else:
+        print(len(build(Path(a.out), checked=a.checked)), "pages")

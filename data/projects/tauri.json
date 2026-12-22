@@ -1,0 +1,58 @@
+{
+ "repo": "tauri-apps/tauri",
+ "name": "Tauri",
+ "stars": 113980,
+ "commit": "cb1e194f56a33c6ac077fe87c354fe93a389f6ab",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "schema server",
+ "summary": "The worker behind schema.tauri.app looks for a version in the unpaged list, which will hold 10 versions. On 22 December 2026 the first 10 of tauri are eight 3.0.0 alphas, 2.13.1 and 2.13.0. A request such as /config/1 finds no 1.x version there, and the code then falls back to the schema of the newest stable release, 2.x. There is no error message. The tauri command line tool is not affected: it already sends an empty include.",
+ "fix": "Follow the pages of /versions?per_page=100 until meta.next_page is null (tauri has 239 versions), or read https://index.crates.io/ta/ur/tauri, which has all versions in one file.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "crates/tauri-schema-worker/src/config.rs",
+   "line": 137,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_}/versions\");",
+   "note": "No per_page and no next page: from 1 February 2027 this sees 10 versions.",
+   "evidence": [
+    {
+     "file": "crates/tauri-schema-worker/src/config.rs",
+     "line": 88,
+     "text": "let Some(version) = releases.into_iter().find(|r| version.matches(&r.version)) else {"
+    },
+    {
+     "file": "crates/tauri-schema-worker/src/config.rs",
+     "line": 89,
+     "text": "return try_stable_schema().await;"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "crates/tauri-schema-worker/src/config.rs",
+   "line": 148,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{crate_}\");",
+   "note": "Reads only max_stable_version, which stays.",
+   "evidence": [
+    {
+     "file": "crates/tauri-schema-worker/src/config.rs",
+     "line": 40,
+     "text": "pub max_stable_version: Version,"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

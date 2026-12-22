@@ -1,0 +1,42 @@
+{
+ "repo": "time-rs/time",
+ "name": "time",
+ "stars": 1443,
+ "commit": "3ce1048391093bfd058b06140357856a9a9e06e1",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "release workflow",
+ "summary": "This hits the release workflow, not the crate. Before cargo publish, a step skips crates whose version is already online. It accepts null and goes on with an empty list, so it finds nothing and calls cargo publish each time. A first release works. A repeated run stops at the first crate that is already online, because cargo refuses to publish a version twice.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/$crate/versions?per_page=100. The jq line can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:time",
+ "sites": [
+  {
+   "file": ".github/workflows/release.yaml",
+   "line": 64,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "\"https://crates.io/api/v1/crates/$crate\" \\",
+   "note": "With an empty list the answer is always \"not published\".",
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yaml",
+     "line": 65,
+     "text": "| jq -e --arg v \"$VERSION\" '(.versions // []) | any(.num == $v)' > /dev/null 2>&1; then"
+    },
+    {
+     "file": ".github/workflows/release.yaml",
+     "line": 68,
+     "text": "cargo publish -p \"$crate\""
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

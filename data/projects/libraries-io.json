@@ -1,0 +1,57 @@
+{
+ "repo": "librariesio/libraries.io",
+ "name": "Libraries.io",
+ "stars": 1164,
+ "commit": "39cc8904e4e26f4a0d7314dcea2e40fc13cd050c",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "Cargo importer",
+ "summary": "The Cargo importer calls .map on the versions of the answer. On null, Ruby raises NoMethodError, so the versions and the licence of a crate cannot be read. The keywords would be read as an empty list, without an error.",
+ "fix": "In project(), ask for ?include=keywords,categories,downloads, and fill raw_project[\"versions\"] from /crates/{name}/versions?per_page=100, page by page.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "ruby:map",
+ "sites": [
+  {
+   "file": "app/models/package_manager/cargo.rb",
+   "line": 84,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "get(\"https://crates.io/api/v1/crates/#{name}\")",
+   "note": "versions() and mapping() use this answer.",
+   "evidence": [
+    {
+     "file": "app/models/package_manager/cargo.rb",
+     "line": 101,
+     "text": "raw_project[\"versions\"].map do |version|"
+    },
+    {
+     "file": "app/models/package_manager/cargo.rb",
+     "line": 94,
+     "text": "keywords_array: Array.wrap(raw_project[\"crate\"][\"keywords\"]),"
+    },
+    {
+     "file": "app/models/package_manager/cargo.rb",
+     "line": 32,
+     "text": "keywords = Array.wrap(raw_project[\"crate\"][\"keywords\"])"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "app/models/package_manager/cargo.rb",
+   "line": 27,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "\"https://crates.io/api/v1/crates/#{db_project.name}\"",
+   "note": "Only the address for a status check. We found no read of the lists here.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

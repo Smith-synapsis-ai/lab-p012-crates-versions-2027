@@ -1,0 +1,42 @@
+{
+ "repo": "open-gsd/gsd-core",
+ "name": "GSD Core",
+ "stars": 12497,
+ "commit": "83604648bcfb09ff72c706d214ba37ced47e0df9",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "package check",
+ "summary": "The package check asks whether a version of a crate exists. It accepts null and goes on with an empty list, so it does not find the version and reports that the package does not exist. That is the wrong answer for each crate that is checked with a version. A check without a version still works.",
+ "fix": "When a version is given, ask for https://crates.io/api/v1/crates/{name}/{version}: 404 means that it does not exist, and the answer has created_at.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "src/package-legitimacy.cts",
+   "line": 367,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "`https://crates.io/api/v1/crates/${encodeURIComponent(name)}`,",
+   "note": "Null becomes an empty list, and \"not in the list\" means \"does not exist\".",
+   "evidence": [
+    {
+     "file": "src/package-legitimacy.cts",
+     "line": 377,
+     "text": "const versions = (data.versions as Array<Record<string, unknown>> | undefined) ?? [];"
+    },
+    {
+     "file": "src/package-legitimacy.cts",
+     "line": 383,
+     "text": "return { ...degradedSignals(), exists: false };"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

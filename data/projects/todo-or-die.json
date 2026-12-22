@@ -1,0 +1,42 @@
+{
+ "repo": "davidpdrsn/todo-or-die",
+ "name": "todo-or-die",
+ "stars": 588,
+ "commit": "a23d80b2ff1cef336cd261380a77a5391377aa26",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "crates_io! macro",
+ "summary": "The macro crates_io!(\"name\", \"version\") compares the newest version of a crate at compile time. It reads versions into a type that does not accept null. The documentation says that errors give a warning and not a compile error. So the build goes on with a warning, and the reminder never fires.",
+ "fix": "Change the address to https://crates.io/api/v1/crates/{}/versions. The rest can stay: the code uses only the first version, and the first page has it.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "todo-or-die",
+ "sites": [
+  {
+   "file": "src/krate.rs",
+   "line": 21,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": ".uri(format!(\"https://crates.io/api/v1/crates/{}\", input.krate))",
+   "note": "The answer goes into Response, where versions is a plain list.",
+   "evidence": [
+    {
+     "file": "src/krate.rs",
+     "line": 11,
+     "text": "versions: Vec<CrateVersion>,"
+    },
+    {
+     "file": "src/lib.rs",
+     "line": 51,
+     "text": "//! some kind of error a warning will be printed but they wont trigger a compile"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

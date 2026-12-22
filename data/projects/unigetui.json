@@ -1,0 +1,74 @@
+{
+ "repo": "Devolutions/UniGetUI",
+ "name": "UniGetUI",
+ "stars": 27929,
+ "commit": "b4120db84e9db763b2306b2afcc7f7ab5f26c2db",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "Cargo packages",
+ "summary": "The Cargo part of UniGetUI reads the versions list for update checks, package details, the version picker and installs. With null, the install code throws its own \"Null response\" error, and the other places call a list function on null, which throws too. The crates.io team has an open issue here about the number of requests from the same function.",
+ "fix": "For update checks, ask for ?include= and compare with max_stable_version. Where the code needs the list, read /crates/{id}/versions?per_page=100 and follow meta.next_page. For one known version, ask for /crates/{id}/{version}, which the client can already do.",
+ "status": "related-issue-open",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [
+  {
+   "label": "Issue 6064, about the number of requests",
+   "url": "https://github.com/Devolutions/UniGetUI/issues/6064",
+   "state": "open"
+  }
+ ],
+ "repro": "",
+ "sites": [
+  {
+   "file": "src/UniGetUI.PackageEngine.Managers.Cargo/CratesIOClient.cs",
+   "line": 76,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "new Uri($\"{GetApiUrl()}/crates/{Uri.EscapeDataString(packageId)}\"), cancellationToken);",
+   "note": "Throws \"Null response for Cargo package\" when versions is null.",
+   "evidence": [
+    {
+     "file": "src/UniGetUI.PackageEngine.Managers.Cargo/CratesIOClient.cs",
+     "line": 77,
+     "text": "if (manifest.crate is null || manifest.versions is null)"
+    },
+    {
+     "file": "src/UniGetUI.PackageEngine.Managers.Cargo/CratesIOClient.cs",
+     "line": 12,
+     "text": "public required CargoManifestVersion[] versions { get; init; }"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "src/UniGetUI.PackageEngine.Managers.Cargo/CratesIOClient.cs",
+   "line": 100,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "var manifestUrl = new Uri($\"{GetApiUrl()}/crates/{packageId}\");",
+   "note": "This one checks only that crate is there. Its callers then use versions.",
+   "evidence": [
+    {
+     "file": "src/UniGetUI.PackageEngine.Managers.Cargo/Cargo.cs",
+     "line": 224,
+     "text": "CratesIOClient.GetManifest(update.Id).Item2.versions.Any(release => release.num == version && !release.yanked);"
+    },
+    {
+     "file": "src/UniGetUI.PackageEngine.Managers.Cargo/CratesIOClient.cs",
+     "line": 86,
+     "text": "return manifest.versions"
+    },
+    {
+     "file": "src/UniGetUI.PackageEngine.Managers.Cargo/Helpers/CargoPkgDetailsHelper.cs",
+     "line": 103,
+     "text": "var versions = manifest.versions.Select((v) => v.num).ToArray();"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

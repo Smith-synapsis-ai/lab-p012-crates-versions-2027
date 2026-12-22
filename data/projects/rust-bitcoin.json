@@ -1,0 +1,31 @@
+{
+ "repo": "rust-bitcoin/rust-bitcoin",
+ "name": "rust-bitcoin",
+ "stars": 2704,
+ "commit": "770510d01c3dcce64b73e564376d8b9502bbecca",
+ "read": "2026-12-22",
+ "grade": "unaffected",
+ "grade_reason": "",
+ "where": "CI workflow",
+ "summary": "A weekly workflow reads the unpaged list to find the newest version of cargo-semver-checks that is not yanked. It takes the first match, and the first page holds the highest versions. So it keeps working, unless the 10 highest versions are all yanked.",
+ "fix": "Nothing to do. ?per_page=100 would also cover the case of 10 yanked versions.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": ".github/workflows/cron-weekly-update-cargo-semver-checks.yml",
+   "line": 23,
+   "rule": "versions-page",
+   "grade": "unaffected",
+   "text": "LATEST_VERSION=$(curl --proto '=https' --tlsv1.3 -sSf -H \"User-Agent: rust-bitcoin-ci\" https://crates.io/api/v1/crates/cargo-semver-checks/versions | jq -r 'first( .versions[] | select(.yanked == false) ) | .num')",
+   "note": "Takes the first version that is not yanked, and the list starts with the highest version.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

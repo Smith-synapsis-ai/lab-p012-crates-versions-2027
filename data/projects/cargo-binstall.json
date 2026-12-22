@@ -1,0 +1,42 @@
+{
+ "repo": "cargo-bins/cargo-binstall",
+ "name": "cargo-binstall",
+ "stars": 3028,
+ "commit": "b7a7f195ff2c323ae2a17e909a14ef6ccd7a8f63",
+ "read": "2026-12-22",
+ "grade": "unaffected",
+ "grade_reason": "The command itself uses the sparse index. Only a library function that the command does not call is hit.",
+ "where": "a library function only",
+ "summary": "The cargo-binstall command reads versions from the sparse index, which does not change. The API code that does change is a public function of the library crate binstalk-registry, fetch_crate_cratesio_api(). In this repository we found one caller, a test. Programs that call that function themselves with a version range will get an error.",
+ "fix": "In fetch_crate_cratesio_versions(), read /crates/{name}/versions page by page for the case that is not an exact version. Or drop the function in favour of the sparse index.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "crates/binstalk-registry/src/crates_io_registry.rs",
+   "line": 117,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "let url = parse_url(&format!(\"https://crates.io/api/v1/crates/{name}\"))?;",
+   "note": "With a version range, the answer goes into CrateInfo, where versions is a plain list. With an exact version it asks for that one version, which does not change.",
+   "evidence": [
+    {
+     "file": "crates/binstalk-registry/src/crates_io_registry.rs",
+     "line": 58,
+     "text": "versions: Vec<Version>,"
+    },
+    {
+     "file": "crates/binstalk-registry/src/lib.rs",
+     "line": 83,
+     "text": "Self::crates_io_sparse_registry()"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

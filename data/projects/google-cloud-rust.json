@@ -1,0 +1,42 @@
+{
+ "repo": "googleapis/google-cloud-rust",
+ "name": "Google Cloud Rust",
+ "stars": 976,
+ "commit": "b8d19173c649cc765fa8cdb35c482ba82244fdca",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "CI helper",
+ "summary": "This hits a helper of the continuous integration, not the client libraries. The helper asks crates.io, through get_crate() of the library crates_io_api, which workspace crates are not published yet. That call will return an error for every crate, and the code treats an error as \"new crate\". So it replaces all of them with the local copy, and the check no longer uses the published versions.",
+ "fix": "Ask the sparse index for the versions, or stop on errors other than \"not found\". A comment in the code already says that other errors should be handled.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "crates_io_api",
+ "sites": [
+  {
+   "file": "tools/minimal-version-helper/src/main.rs",
+   "line": 138,
+   "rule": "library",
+   "grade": "fails",
+   "text": "match client.get_crate(name) {",
+   "note": "The error branch prints \"Found new crate\" and adds a local path.",
+   "evidence": [
+    {
+     "file": "tools/minimal-version-helper/src/main.rs",
+     "line": 148,
+     "text": "Err(e) => {"
+    },
+    {
+     "file": "tools/minimal-version-helper/src/main.rs",
+     "line": 152,
+     "text": "println!(\"Found new crate: {} v{}\", name, version);"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

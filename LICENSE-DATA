@@ -1,0 +1,7 @@
+The data in data/ (grades, notes, and the selection of places) and the texts of the site are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Attribution: Smith Lab, Synapsis Analytics, https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/
+
+The fields "text" quote single lines of code from the projects named in each file. Those lines belong to their
+projects and keep the licenses of those projects.

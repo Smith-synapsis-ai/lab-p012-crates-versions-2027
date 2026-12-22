@@ -1,0 +1,113 @@
+{
+ "repo": "theduke/crates-io-api",
+ "name": "crates_io_api",
+ "stars": 86,
+ "commit": "21a6b18687bd2b9989992d17803e6815725ed0e2",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "library",
+ "summary": "get_crate() and full_crate() of this Rust client cannot read the new default answer: the type CrateResponse has versions, keywords and categories as plain lists, and null is not a list. Every program that calls one of these two functions gets an error. Other calls, such as crates() and crate_downloads(), use other endpoints.",
+ "fix": "In CrateResponse, accept null for the three lists. Then read the versions from /crates/{name}/versions, page by page, for the callers that need them. full_crate() also takes the first version by index, so it needs a non-empty list.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "crates_io_api",
+ "sites": [
+  {
+   "file": "src/sync_client.rs",
+   "line": 224,
+   "rule": "library",
+   "grade": "fails",
+   "text": "let resp = self.get_crate(name)?;",
+   "note": "full_crate() starts with get_crate(), whose answer cannot be parsed when the lists are null.",
+   "evidence": [
+    {
+     "file": "src/types.rs",
+     "line": 443,
+     "text": "pub versions: Vec<Version>,"
+    },
+    {
+     "file": "src/types.rs",
+     "line": 442,
+     "text": "pub keywords: Vec<Keyword>,"
+    },
+    {
+     "file": "src/types.rs",
+     "line": 439,
+     "text": "pub categories: Vec<Category>,"
+    },
+    {
+     "file": "src/sync_client.rs",
+     "line": 115,
+     "text": "pub fn get_crate(&self, crate_name: &str) -> Result<CrateResponse, Error> {"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "src/async_client.rs",
+   "line": 326,
+   "rule": "library",
+   "grade": "fails",
+   "text": "let krate = self.get_crate(name).await?;",
+   "note": "The same in the async client. It then reads krate.versions[0].",
+   "evidence": [
+    {
+     "file": "src/async_client.rs",
+     "line": 215,
+     "text": "pub async fn get_crate(&self, crate_name: &str) -> Result<CrateResponse, Error> {"
+    },
+    {
+     "file": "src/async_client.rs",
+     "line": 328,
+     "text": "self.full_version(krate.versions[0].clone())"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "src/async_client.rs",
+   "line": 509,
+   "rule": "library",
+   "grade": "fails",
+   "text": "client.full_crate(\"crates_io_api\", false).await?;",
+   "note": "A test of the library that calls the live API.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "src/async_client.rs",
+   "line": 563,
+   "rule": "library",
+   "grade": "fails",
+   "text": "let krate = client.get_crate(&list_crate.name).await?;",
+   "note": "A test of the library that calls the live API.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "src/async_client.rs",
+   "line": 610,
+   "rule": "library",
+   "grade": "unaffected",
+   "text": "match client.get_crate(\"a/b\").await {",
+   "note": "A test with a name that is not valid: it expects an error.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "src/sync_client.rs",
+   "line": 337,
+   "rule": "library",
+   "grade": "fails",
+   "text": "client.full_crate(\"crates_io_api\", false)?;",
+   "note": "A test of the library that calls the live API.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

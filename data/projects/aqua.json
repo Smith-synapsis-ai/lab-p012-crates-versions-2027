@@ -1,0 +1,58 @@
+{
+ "repo": "aquaproj/aqua",
+ "name": "aqua",
+ "stars": 1918,
+ "commit": "b2502dcd47db6b288ae9e00c085995af8376eeb9",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "version list of cargo packages",
+ "summary": "The list of versions that aqua offers for a cargo package will hold 10 versions instead of all. The newest version is found as before: it is the first one of the list. The request for the description and the homepage reads only fields that stay.",
+ "fix": "Add ?per_page=100 to the address and follow meta.next_page until it is null.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "pkg/cargo/versions.go",
+   "line": 42,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "u := fmt.Sprintf(\"https://crates.io/api/v1/crates/%s/versions\", crate)",
+   "note": "ListVersions gets one page. GetLatestVersion takes the first version of it, which stays the highest.",
+   "evidence": [
+    {
+     "file": "pkg/versiongetter/cargo.go",
+     "line": 32,
+     "text": "versionStrings, err := c.client.ListVersions(ctx, pkg.Crate)"
+    },
+    {
+     "file": "pkg/cargo/versions.go",
+     "line": 52,
+     "text": "return versions[0], err"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "pkg/cargo/versions.go",
+   "line": 56,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "payload, _, err := getCrate(ctx, c.client, \"https://crates.io/api/v1/crates/\"+crate)",
+   "note": "Reads homepage, description and repository, which stay.",
+   "evidence": [
+    {
+     "file": "pkg/cargo/versions.go",
+     "line": 22,
+     "text": "Crate *Crate `json:\"crate\"`"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

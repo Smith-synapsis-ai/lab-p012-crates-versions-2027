@@ -1,0 +1,113 @@
+{
+ "repo": "kellnr/kellnr",
+ "name": "Kellnr",
+ "stars": 1143,
+ "commit": "39e4f6a5a60d9ae40cb28cbb52a00e928a8d639b",
+ "read": "2026-12-22",
+ "grade": "fixed",
+ "grade_reason": "",
+ "where": "sync with crates.io",
+ "summary": "Fixed in 7.5.0, released on 30 November 2026: the sync asks for ?include= and pages the version list. Installations before 7.5.0 are hit. The crates.io team writes that their sync will fail to fetch descriptions and licences after the date. A second change, for a page of the web interface, was merged on 21 December 2026.",
+ "fix": "Update to 7.5.0 or later.",
+ "status": "fixed",
+ "fixed": "2026-11-30",
+ "searched": "2026-12-22",
+ "links": [
+  {
+   "label": "Issue 1570, about releases before 7.5.0",
+   "url": "https://github.com/kellnr/kellnr/issues/1570",
+   "state": "closed"
+  },
+  {
+   "label": "Pull request 1541, in 7.5.0",
+   "url": "https://github.com/kellnr/kellnr/pull/1541",
+   "state": "merged on 30 November 2026"
+  },
+  {
+   "label": "Pull request 1571, web interface",
+   "url": "https://github.com/kellnr/kellnr/pull/1571",
+   "state": "merged on 21 December 2026"
+  }
+ ],
+ "repro": "",
+ "sites": [
+  {
+   "file": "crates/web-ui/src/ui.rs",
+   "line": 895,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "path = \"/crates/{name}\",",
+   "note": "A route of Kellnr itself.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/web-ui/src/ui.rs",
+   "line": 2823,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "settings.proxy.api = upstream.url(\"/api/v1/crates/\").parse().unwrap();",
+   "note": "A test.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/web-ui/src/ui.rs",
+   "line": 2843,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "settings.proxy.api = upstream.url(\"/api/v1/crates/\").parse().unwrap();",
+   "note": "A test.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/web-ui/src/ui.rs",
+   "line": 2862,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "settings.proxy.api = upstream.url(\"/api/v1/crates/\").parse().unwrap();",
+   "note": "A test.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/kellnr/openapi.json",
+   "line": 1799,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "\"default\": \"https://crates.io/api/v1/crates/\",",
+   "note": "A default setting in the API description.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/kellnr/openapi.json",
+   "line": 2436,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "\"api\": \"https://crates.io/api/v1/crates/\",",
+   "note": "An example in the API description.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "crates/kellnr/openapi.json",
+   "line": 6427,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "\"/api/v1/ui/crates/{name}\": {",
+   "note": "A route of Kellnr itself.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [
+  {
+   "file": "crates/web-ui/src/ui.rs",
+   "line": 747,
+   "text": "url.set_query(Some(\"include=\"));"
+  }
+ ],
+ "unread": []
+}

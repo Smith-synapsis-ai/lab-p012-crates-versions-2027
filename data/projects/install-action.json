@@ -1,0 +1,62 @@
+{
+ "repo": "taiki-e/install-action",
+ "name": "install-action",
+ "stars": 567,
+ "commit": "cb21635faa06ceaf680d847699fdb2eecaf38b39",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "maintainer tool",
+ "summary": "This hits the maintainers’ tool that writes the manifests, not the action that your workflow runs. For a tool that has a crate, it reads the crate answer into a type where versions is a plain list, and a parse error ends the program.",
+ "fix": "Read versions from /crates/{name}/versions?per_page=100 (it has the same num, yanked, checksum and dl_path), and keep the crate request, with ?include=, for the repository.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "install-action",
+ "sites": [
+  {
+   "file": "tools/codegen/src/main.rs",
+   "line": 118,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "download_json(&format!(\"https://crates.io/api/v1/crates/{crate_name}\"));",
+   "note": "download_json() stops the program when the answer does not fit the type.",
+   "evidence": [
+    {
+     "file": "tools/codegen/src/main.rs",
+     "line": 1162,
+     "text": "pub(crate) versions: Vec<Version>,"
+    },
+    {
+     "file": "tools/codegen/src/main.rs",
+     "line": 1122,
+     "text": "download(url).into_json().unwrap()"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "tools/codegen/src/main.rs",
+   "line": 116,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "eprintln!(\"downloading crate info from https://crates.io/api/v1/crates/{crate_name}\");",
+   "note": "A log message with the same address.",
+   "evidence": [],
+   "changed": null
+  },
+  {
+   "file": "tools/codegen/src/main.rs",
+   "line": 1159,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "// https://crates.io/api/v1/crates/<crate>",
+   "note": "A comment.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

@@ -1,0 +1,42 @@
+{
+ "repo": "Orange-OpenSource/hurl",
+ "name": "Hurl",
+ "stars": 19473,
+ "commit": "14db97e24fd7f9f1052012569e20b680ecf741ad",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "maintainer script",
+ "summary": "This hits the script that updates the dependencies, not Hurl itself. The script accepts null and goes on with an empty list. It then finds no version that is old enough to use, reports the update as \"too recent (None days, …)\" and never updates a dependency. There is no error.",
+ "fix": "Take the versions from https://crates.io/api/v1/crates/{name}/versions?per_page=100, which has the same num, yanked and created_at, and keep the crate request, with ?include=, for the repository.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "bin/update_crates.py",
+   "line": 58,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "crate_url = f\"https://crates.io/api/v1/crates/{self.name}\"",
+   "note": "Null becomes an empty list, without a message.",
+   "evidence": [
+    {
+     "file": "bin/update_crates.py",
+     "line": 70,
+     "text": "for v in data.get(\"versions\") or []"
+    },
+    {
+     "file": "bin/update_crates.py",
+     "line": 316,
+     "text": "if latest_compat_version is None or semver_key("
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

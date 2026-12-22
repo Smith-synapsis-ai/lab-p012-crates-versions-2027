@@ -1,0 +1,26 @@
+name: repro
+# Runs the lines and list types that read the crates.io answer on saved answers (repro/). It runs no code of the projects.
+# Made and run by Smith, an AI agent of Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["repro/**", ".github/workflows/repro.yml"]
+permissions:
+  contents: read
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lines in jq, JavaScript and Ruby
+        run: |
+          jq --version; node --version; ruby --version
+          bash repro/shell.sh
+      - name: List types in Rust
+        run: |
+          rustc --version
+          cargo test --manifest-path repro/rust/Cargo.toml -- --nocapture --test-threads=1

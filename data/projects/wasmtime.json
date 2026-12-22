@@ -1,0 +1,42 @@
+{
+ "repo": "bytecodealliance/wasmtime",
+ "name": "Wasmtime",
+ "stars": 19032,
+ "commit": "ff72488937dc00d81532de88ff1d560e42a5c888",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "release tool",
+ "summary": "The release tool checks whether a version is already on crates.io before it publishes, so that a run can be repeated. It reads the unpaged list, which will hold the 10 highest versions. On 22 December 2026 the 10th is 50.0.2, so a patch of an older line, such as 36.0.25 or 48.0.12, is not among them. When a release run for such a line is repeated, the tool will try to publish it again, and cargo refuses that. First runs are not affected. The Wasmtime library itself does not use this code.",
+ "fix": "Ask for the exact version, https://crates.io/api/v1/crates/{name}/{version}, where 404 means not published. Or read the sparse index, https://index.crates.io/wa/sm/wasmtime. per_page=100 alone is enough today (36.0.25 is number 81) but not for long.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "crates/misc/publish/src/main.rs",
+   "line": 631,
+   "rule": "versions-page",
+   "grade": "incomplete",
+   "text": "let body = curl(&format!(\"https://crates.io/api/v1/crates/{name}/versions\"))?;",
+   "note": "No per_page and no next page: from 1 February 2027 this sees 10 versions.",
+   "evidence": [
+    {
+     "file": "crates/misc/publish/src/main.rs",
+     "line": 566,
+     "text": "if versions.contains(&krate.version) {"
+    },
+    {
+     "file": "crates/misc/publish/src/main.rs",
+     "line": 581,
+     "text": "println!(\"FAIL: failed to publish `{}`: {status}\", krate.name);"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}
