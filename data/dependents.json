@@ -293,7 +293,7 @@
    "grade": "fails",
    "effect": "silent",
    "hit": "the version prompt for new projects",
-   "what": "The prompt offers only the current version, not the list from crates.io.",
+   "what": "The prompt offers the current version and “Custom version”, not the list from crates.io.",
    "empty_list_ok": false,
    "calls": [
     {
@@ -1235,7 +1235,7 @@
    "grade": "fails",
    "effect": "silent",
    "hit": "the update check",
-   "what": "It warns that it cannot find the newest version, and goes on.",
+   "what": "On macOS and Windows it warns that it cannot find the newest version, and goes on. On other systems it does not use the answer.",
    "empty_list_ok": false,
    "calls": [
     {

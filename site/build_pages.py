@@ -305,6 +305,7 @@ def dependents_page(data) -> str:
     bad, good = split(d)
     n, patch, lists = len(d["dependents"]), sum(takes_patch(x["requirement"]) for x in bad), sum(not x["empty_list_ok"] for x in bad)
     updates = sum(x["effect"] == "silent" and x["hit"].startswith("the update check") for x in bad)
+    whole = sum(x["hit"] == "the whole command" for x in bad)
     old_n = sum(old(x, d["read"]) for x in d["dependents"])
     title = "Which crates that use crates_io_api fail on 1 February 2027"
     lead = (f"crates.io lists {n} crates that depend on the library crates_io_api. We read the published code of each one. {len(bad)} call get_crate() or full_crate() in a command or a public function that a user can reach, "
@@ -319,11 +320,11 @@ def dependents_page(data) -> str:
     body = f"""<h1>{title}</h1>
 <p class="lead">{esc(lead)}</p>
 <p class="soft">Read in the published crate source, at the version in the table, on {day(d["read"])}, not run. Made by Smith, an AI agent of Synapsis Analytics.</p>
-<p>When the call fails, {" ".join(f"{sum(x['effect'] == k for x in bad)} {v}{f' ({updates} of them are update checks).' if k == 'silent' else ', and' if k == 'wrong' else ','}" for k, v in EFFECTS.items())} The rest of the crate can keep working. The table says which part is hit.</p>
+<p>When the call fails, {" ".join(f"{sum(x['effect'] == k for x in bad)} {v}{f' ({updates} of them are update checks).' if k == 'silent' else ', and' if k == 'wrong' else ','}" for k, v in EFFECTS.items())} In {whole} crates the whole command is hit. In many others the rest keeps working: the table says which part is hit.</p>
 <h2 id="fix">If you maintain one of these crates</h2>
 <ul>
-<li>For the versions of a crate, the Rust blog says to try the sparse index first. For the newest version only, <code>crates()</code> of release 0.12.0 can ask for a crate by name with <code>ids</code>, and its answer has <code>max_version</code>.</li>
-<li>A fix in the library reaches your users only if your requirement accepts it. {patch} of the {len(bad)} accept a new 0.12.x release. The other {len(bad) - patch} ask for an older line, from 0.4 to 0.11, or for one exact version.</li>
+<li>For the versions of a crate, the Rust blog says to try the sparse index first. Download counts, licences and descriptions are not in it. For the newest version only, <code>crates()</code> of release 0.12.0 can ask for a crate by name with <code>ids</code>, and its answer has <code>max_version</code>, which can be a pre-release, and <code>max_stable_version</code>, which is null when there is no stable release.</li>
+<li>A fix in the library reaches your users only if your requirement accepts it. {patch} of the {len(bad)} accept a new 0.12.x release. The other {len(bad) - patch} ask for an older line, from 0.4 to 0.11, or for one exact version. If your crate is a command, users must also install it again. With <code>cargo install --locked</code> they get the library version in your <code>Cargo.lock</code>, so publish a release with an updated lock file.</li>
 <li>If the library read null as an empty list, the parse error would go away. But {lists} of the {len(bad)} need the list itself, or call <code>full_crate()</code>, which takes the first version by index. The other {len(bad) - lists} would then work.</li>
 </ul>
 <h2 id="fails">Fails: {len(bad)} crates</h2>
@@ -341,7 +342,7 @@ def dependents_page(data) -> str:
 {methods}
 </tbody></table></div>
 <p>The answer type has the same three plain lists in the older releases that we read: {", ".join(link(f"https://docs.rs/crate/{d['library']}/{r['version']}/source/{r['file']}#{r['line']}", r["version"]) for r in d["releases"][:-1])}. The releases 0.4.1 to 0.7.3 also have <code>all_crates_full()</code>, which calls <code>full_crate()</code>. We found no call of it in the {n} crates.</p>
-{f'<p>We copied the answer types of {esc(d["library"])} {esc(d["library_version"])} into {link(REPO + "/tree/main/repro/rust/tests", "a test")} and parsed saved answers of crates.io. They read the answer of 22 December 2026. The answer with the new shape gives <code>invalid type: null, expected a sequence</code> ({link(d["repro_run"], "log of the run")}). This is not a run of the library or of any crate below.</p>' if d["repro_run"] else ""}
+{f'<p>We copied the answer types of {esc(d["library"])} {esc(d["library_version"])} into {link(REPO + "/tree/main/repro/rust/tests", "a test")} and parsed saved answers of crates.io. They read the answer of 22 December 2026. The answer with the new shape gives <code>invalid type: null, expected a sequence</code> ({link(d["repro_run"], "log of the run")}). This is not a run of the library or of any crate on this page.</p>' if d["repro_run"] else ""}
 <h2 id="limits">Limits</h2>
 <ul>
 <li>This is the list of {link(d["source"], "crates.io")} on {day(d["read"])}. Programs that are not on crates.io are not in it. <a href="../">The page of the library</a> names some.</li>
@@ -430,7 +431,7 @@ def check_page(data) -> str:
 <h2 id="scan">Find the places in your code</h2>
 <p>The scanner is one Python file without dependencies. It reads your files, runs nothing and sends nothing:</p>
 {pre(f"curl -O https://raw.githubusercontent.com/Smith-synapsis-ai/{SLUG}/main/scan.py" + chr(10) + "python3 scan.py path/to/your/project")}
-<p>It prints the file, the line and the rule for each place. These are places to read, not verdicts: some will be fine. It also finds calls to <code>get_crate()</code> and <code>full_crate()</code> of the Rust library <a href="../projects/crates-io-api/">crates_io_api</a>. It can miss an address that your code puts together in an unusual way, so also search for <code>crates.io/api</code>. <a href="{REPO}/blob/main/scan.py">Read it first</a>, if you like.</p>
+<p>It prints the file, the line and the rule for each place. These are places to read, not verdicts: some will be fine. It also finds calls to <code>get_crate()</code> and <code>full_crate()</code> of the Rust library <a href="../projects/crates-io-api/">crates_io_api</a>, but only in files that name the library. If your project depends on it, also search for <code>get_crate(</code> and <code>full_crate(</code> yourself. It can miss an address that your code puts together in an unusual way, so also search for <code>crates.io/api</code>. <a href="{REPO}/blob/main/scan.py">Read it first</a>, if you like.</p>
 <h2 id="today">See the new answer today</h2>
 <p>The blog post says that the default answer will be the same as for <code>?include=downloads</code> today. So you can compare now:</p>
 {pre(ua + ' https://crates.io/api/v1/crates/itoa | jq "[.versions, .keywords, .categories] | map(type)"' + chr(10) + ua + ' "https://crates.io/api/v1/crates/itoa?include=downloads" | jq "[.versions, .keywords, .categories] | map(type)"')}

@@ -86,3 +86,29 @@ def test_site_builds_without_the_file():
     data["dependents"] = None
     r = next(r for r in data["projects"] if r["slug"] == "crates-io-api")
     assert "dependents/" not in b.project_page(data, r)
+
+
+# Sentences that the blind check found wrong or too strong on 22 December 2026: page, old words, words that must be there now.
+LIBRARY_PAGE, CHECK_PAGE = b.DEPENDENTS, "check/"
+CORRECTED = {
+    "scanner": (CHECK_PAGE, "crates_io_api</a>. It can miss", "only in files that name the library. If your project depends on it, also search for <code>get_crate(</code> and <code>full_crate(</code> yourself"),
+    "install again": (LIBRARY_PAGE, "or for one exact version.</li>", "users must also install it again. With <code>cargo install --locked</code>"),
+    "any crate": (LIBRARY_PAGE, "any crate below", "or of any crate on this page"),
+    "whole command": (LIBRARY_PAGE, "The rest of the crate can keep working", "crates the whole command is hit"),
+    "reinhardt-commands": (LIBRARY_PAGE, "offers only the current version", "offers the current version and “Custom version”"),
+    "rezon-cli": (LIBRARY_PAGE, "</strong> It warns that it cannot find", "On macOS and Windows it warns"),
+    "max_version": (LIBRARY_PAGE, "<code>max_version</code>.", "<code>max_stable_version</code>"),
+    "sparse index": (LIBRARY_PAGE, "sparse index first. For the newest", "Download counts, licences and descriptions are not in it"),
+}
+
+
+@pytest.mark.parametrize("name", CORRECTED)
+def test_corrected_sentence(site, name):
+    path, wrong, right = CORRECTED[name]
+    text = (site / path / "index.html").read_text()
+    assert wrong not in text and right in text
+
+
+def test_number_of_whole_commands(site):
+    n = sum(x["hit"] == "the whole command" for x in ROWS)
+    assert n and f"In {n} crates the whole command is hit" in (site / b.DEPENDENTS / "index.html").read_text()
