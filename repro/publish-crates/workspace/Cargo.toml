@@ -1,0 +1,4 @@
+# Two small test crates for the runs of the action publish-crates. They are never uploaded.
+[workspace]
+members = ["base", "app"]
+resolver = "2"
