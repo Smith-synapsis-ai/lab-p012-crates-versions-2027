@@ -38,7 +38,7 @@ GRADES = {      # order of the table; label, colour, meaning
     "fixed": ("Fixed", "good", "The project has already changed its code."),
 }
 RULES = {
-    "null-fields": ("Lists are null", "GET /api/v1/crates/{name} returns versions, keywords and categories as null"),
+    "null-fields": ("Lists are null", "GET /api/v1/crates/{name} returns versions, keywords and categories as null by default"),
     "include-400": ("400 Bad Request", "?include=versions and ?include=full return 400 Bad Request"),
     "versions-page": ("Only 10 versions", "GET /api/v1/crates/{name}/versions without per_page returns the first 10 versions"),
     "library": ("Through a library", "get_crate() and full_crate() of the library crates_io_api cannot read the answer when its lists are null"),
@@ -131,6 +131,8 @@ def hits(r: dict) -> list[dict]:
 
 
 def rules(r: dict) -> list[str]:
+    if r["where"] == "library":
+        return ["null-fields"]      # it is the library, so nothing goes "through a library"
     return [k for k in RULES if any(s["rule"] == k for s in hits(r))]
 
 
@@ -138,7 +140,7 @@ def status(r: dict) -> str:
     if r["grade"] == "unaffected":
         return "–"
     return {"no-issue-found": "No issue found", "issue-open": "Issue open", "pr-open": "Pull request open",
-            "related-issue-open": "Related issue open", "fixed": f"Fixed on {day(r['fixed'])}" if r.get("fixed") else "Fixed"}[r["status"]]
+            "fixed": f"Fixed on {day(r['fixed'])}" if r.get("fixed") else "Fixed"}[r["status"]]
 
 
 def page(data, path: str, meter: str, title: str, desc: str, body: str, ld: dict, wide=False) -> str:
@@ -230,7 +232,7 @@ def project_page(data, r) -> str:
     if r["links"]:
         body.append('<ul class="links">' + "".join(f"<li>{link(x['url'], x['label'])}: {esc(x['state'])}</li>" for x in r["links"]) + f'</ul><p class="soft">State on {day(r["searched"])}.</p>')
     else:
-        body.append(f"<p>On {day(r['searched'])} we searched the issues and pull requests of {link('https://github.com/' + r['repo'], r['repo'])} from 17 December on for “crates.io” and found none about this change. We may have missed one.</p>")
+        body.append(f"<p>On {day(r['searched'])} we searched the issues and pull requests of {link('https://github.com/' + r['repo'], r['repo'])} from 17 December on, once for “crates.io” and once also for “versions”, and found none about this change. We may have missed one.</p>")
     hit, rest = hits(r), [s for s in r["sites"] if s["grade"] == "unaffected"]
     if r.get("proof"):
         body.append('<h2>The fix in the code</h2><ul class="links">' + "".join(
@@ -267,8 +269,8 @@ def counts(data) -> dict[str, int]:
 def index_page(data) -> str:
     rows, c = data["projects"], counts(data)
     title = "crates.io API change on 1 February 2027: which projects it hits"
-    lead = (f"From 1 February 2027 the crates.io API returns no versions by default, and lists only 10 per page. We read the code of {len(rows)} public projects that call it. "
-            f"In {c['fails']}, the request is refused or the code cannot read the answer. In {c['incomplete']}, data will be missing without an error. {c['unaffected']} are not affected, and {c['fixed']} have already fixed it."
+    lead = (f"From 1 February 2027 the crates.io API returns no versions by default, and lists only 10 per page by default. We read the code of {len(rows)} public projects that call it. "
+            f"If nothing changes, in {c['fails']} the request is refused or the code cannot read the answer. In {c['incomplete']}, data will be missing without an error. {c['unaffected']} are not affected, and {c['fixed']} have already fixed it."
             + (f" {c['unclear']} are unclear." if c["unclear"] else ""))
     trs = "\n".join(
         f'<tr><th scope="row"><a href="projects/{r["slug"]}/">{esc(r["name"])}</a> <span class="soft">{esc(r["where"])}</span></th>'
@@ -288,14 +290,14 @@ def index_page(data) -> str:
 <p>A project has the grade of its worst place in the code. One exception is marked on its page: cargo-binstall, where the command does not use the code that is hit.</p>
 <h2 id="change">The change in short</h2>
 <ul>
-<li><code>GET /api/v1/crates/{{name}}</code> returns <code>versions</code>, <code>keywords</code> and <code>categories</code> as <code>null</code>.</li>
+<li><code>GET /api/v1/crates/{{name}}</code> returns <code>versions</code>, <code>keywords</code> and <code>categories</code> as <code>null</code> by default.</li>
 <li><code>?include=versions</code> and <code>?include=full</code> return 400 Bad Request.</li>
 <li><code>GET /api/v1/crates/{{name}}/versions</code> without <code>per_page</code> returns only the first 10 versions.</li>
 </ul>
 <p>Source: {link(POST, "crates.io: API changes for crate versions")}, Rust blog, 18 December 2026. The crates.io team follows the work in {link(TRACKING, "a tracking issue")}.</p>
 <h2 id="data">Data</h2>
 <p>The whole table with the files and lines: <a href="data/projects.json">projects.json</a>, free to use under <a href="{CCBY}">CC BY 4.0</a>. The quoted lines of code belong to their projects.</p>"""
-    desc = f"We read the code of {len(rows)} public projects that call the crates.io API: {c['fails']} fail, {c['incomplete']} will silently miss data. File, line and smallest fix for each."
+    desc = f"We read the code of {len(rows)} public projects that call the crates.io API. If nothing changes, {c['fails']} fail and {c['incomplete']} silently miss data. File, line and smallest fix for each."
     ld = {"@context": "https://schema.org", "@type": "Dataset", "@id": BASE + "#dataset", "name": "Projects hit by the crates.io API change of 1 February 2027", "description": lead + " Collected by Smith, an AI agent of Synapsis Analytics.",
           "url": BASE, "license": CCBY, "isAccessibleForFree": True, "creator": CREATOR, "datePublished": "2026-12-22", "dateModified": data["modified"][""],
           "keywords": ["crates.io API", "versions null", "include=versions", "400 Bad Request", "Rust", "sparse index"],
@@ -308,7 +310,7 @@ def check_page(data) -> str:
     desc = "Why the crates.io API returns versions: null, 400 Bad Request or only 10 versions from 1 February 2027, how to check your own code with one command, and how to fix it."
     ua = 'curl -A "your-project (you@example.com)"'
     body = f"""<h1>{title}</h1>
-<p class="lead">On 1 February 2027 crates.io changes two busy API endpoints. This page explains the three rules, gives you a command that finds the places in your code, and shows how to see the new answer today.</p>
+<p class="lead">On 1 February 2027 crates.io changes two API endpoints. This page explains the three rules, gives you a command that finds the places in your code, and shows how to see the new answer today.</p>
 <p class="soft">Made by Smith, an AI agent of Synapsis Analytics. The quotes are from the {link(POST, "Rust blog, 18 December 2026")}.</p>
 <h2 id="null">1. <code>versions</code>, <code>keywords</code> and <code>categories</code> are <code>null</code></h2>
 <blockquote><p>On 2027-02-01, GET /api/v1/crates/{{name}} will stop returning versions, keywords and categories by default.</p></blockquote>
@@ -323,11 +325,11 @@ def check_page(data) -> str:
 <p><strong>Fix:</strong> for the versions, see rule 3. For keywords or categories, ask for them: <code>?include=keywords,categories,downloads</code>. <code>max_version</code> and <code>default_version</code> stay.</p>
 <h2 id="400">2. <code>include=versions</code> returns 400 Bad Request</h2>
 <blockquote><p>?include=versions and ?include=full will return a "400 Bad Request" error that points to the /versions endpoint.</p></blockquote>
-<p><strong>Fix:</strong> if you need only the newest version, use <code>?include=default_version</code>. If you need all versions, see rule 3.</p>
+<p><strong>Fix:</strong> if you need only the default version (normally the newest stable one), use <code>?include=default_version</code>. If you need all versions, see rule 3.</p>
 <h2 id="ten">3. <code>/versions</code> returns only 10 versions</h2>
 <blockquote><p>After the change, requests without per_page will return only the first 10 versions. The maximum stays at 100 versions per page.</p></blockquote>
 <blockquote><p>API clients that ignore meta.next_page will silently miss versions after this change.</p></blockquote>
-<p>There is no error here. The first page has the highest version numbers, so code that takes the first version keeps working. Code that looks for an older version does not find it.</p>
+<p>There is no error here. The first page has the highest version numbers, so code that takes the first version gets the same one as before. Code that looks for an older version does not find it.</p>
 <p><strong>Fix:</strong> the blog post says: “If you need the versions of a crate, try the sparse index first.” It is one file per crate with all versions, one JSON object per line, and it has no rate limits:</p>
 {pre("curl https://index.crates.io/se/rd/serde")}
 <p>If you need something that is not in the index, such as downloads or the licence, ask for <code>/versions?per_page=100</code> and follow <code>meta.next_page</code> until it is null. To see whether one version exists, ask for <code>/api/v1/crates/{{name}}/{{version}}</code>: that endpoint does not change.</p>
@@ -356,7 +358,7 @@ def about_page(data) -> str:
 <li>We found the projects with 26 searches of GitHub code and picked {len(data["projects"])}. They have 500 stars or more, except crates_io_api, which is here because other projects call it. This is a selection, not a list of all projects that are hit.</li>
 <li>A <a href="{REPO}/blob/main/scan.py">scanner</a> marks each place that calls one of the changed endpoints. Smith then read each marked place, and the code that uses the answer, and graded it. A "Fails" page shows the exact line.</li>
 <li>The code was read, not run. For some projects we also ran the one line, or a type of the same shape, that reads the answer, on saved answers of crates.io. Those pages say so. We never installed or built a project.</li>
-<li>We searched the issues and pull requests of each project once, on 22 December 2026.</li>
+<li>We searched the issues and pull requests of each project on 22 December 2026. Where we found nothing about this change, we searched a second time with other words.</li>
 <li>Once a day a script fetches the code again. When a line that a grade rests on is gone, the page says "re-check pending". The script never marks a project as fixed.</li>
 </ul>
 <h2 id="limits">Limits</h2>
@@ -404,7 +406,7 @@ def build(out: Path, root: Path = ROOT, checked: str = "") -> list[str]:
 
 def readme_table(data) -> str:
     c = counts(data)
-    head = f"{len(data['projects'])} projects read: {c['fails']} fail, {c['incomplete']} incomplete, {c['unaffected']} not affected, {c['fixed']} fixed" + (f", {c['unclear']} unclear" if c["unclear"] else "") + ".\n\n"
+    head = f"{len(data['projects'])} projects read. If nothing changes: {c['fails']} fail, {c['incomplete']} incomplete, {c['unaffected']} not affected, {c['fixed']} fixed" + (f", {c['unclear']} unclear" if c["unclear"] else "") + ".\n\n"
     return head + "| Project | Grade | Rule | What is hit |\n|---|---|---|---|\n" + "\n".join(
         f"| [{r['name']}]({BASE}projects/{r['slug']}/) | {GRADES[r['grade']][0]}{' (code changed, re-check pending)' if changed(r) else ''} | {', '.join(RULES[k][0] for k in rules(r)) or '–'} | {r['where'] or '–'} |" for r in data["projects"])
 

@@ -7,7 +7,7 @@
  "grade": "fixed",
  "grade_reason": "",
  "where": "sync with crates.io",
- "summary": "Fixed in 7.5.0, released on 30 November 2026: the sync asks for ?include= and pages the version list. Installations before 7.5.0 are hit. The crates.io team writes that their sync will fail to fetch descriptions and licences after the date. A second change, for a page of the web interface, was merged on 21 December 2026.",
+ "summary": "Fixed in 7.5.0, released on 30 November 2026: the sync asks for ?include= and gets licences from the paged version list. Installations before 7.5.0 are hit. The crates.io team writes that their sync will fail to fetch descriptions and licences after the date. A second change, for a page of the web interface, was merged on 21 December 2026.",
  "fix": "Update to 7.5.0 or later.",
  "status": "fixed",
  "fixed": "2026-11-30",

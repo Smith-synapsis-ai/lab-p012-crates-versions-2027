@@ -1,6 +1,6 @@
 # crates.io API change on 1 February 2027: which projects it hits
 
-On 1 February 2027 the crates.io API stops returning `versions`, `keywords` and `categories` by default, refuses `?include=versions` with `400 Bad Request`, and lists only 10 versions per page ([Rust blog, 18 December 2026](https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/)). cargo is not affected.
+On 1 February 2027 the crates.io API stops returning `versions`, `keywords` and `categories` by default, refuses `?include=versions` with `400 Bad Request`, and lists only 10 versions per page by default ([Rust blog, 18 December 2026](https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/)). cargo is not affected.
 
 This repository has two things:
 
@@ -23,7 +23,7 @@ It prints the file, the line and the rule. These are places to read, not verdict
 The grades come from reading the code, not from running it. Many places are release scripts, not the program that you install.
 
 <!-- table -->
-30 projects read: 19 fail, 7 incomplete, 2 not affected, 2 fixed.
+30 projects read. If nothing changes: 19 fail, 7 incomplete, 2 not affected, 2 fixed.
 
 | Project | Grade | Rule | What is hit |
 |---|---|---|---|
@@ -45,7 +45,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Google Cloud Rust](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/google-cloud-rust/) | Fails | Through a library | CI helper |
 | [todo-or-die](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/todo-or-die/) | Fails | Lists are null | crates_io! macro |
 | [install-action](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/install-action/) | Fails | Lists are null | maintainer tool |
-| [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Through a library | library |
+| [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Lists are null | library |
 | [Tauri](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri/) | Incomplete | Only 10 versions | schema server |
 | [Hurl](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hurl/) | Incomplete | Lists are null | maintainer script |
 | [Wasmtime](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/wasmtime/) | Incomplete | Only 10 versions | release tool |

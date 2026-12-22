@@ -66,3 +66,20 @@ def test_readme_table_is_up_to_date():
     text = (ROOT / "README.md").read_text()
     assert b.readme_table(b.load()) in text
     assert not re.search(r"/(issues|pull)/\d", text) and not re.search(r"[\w-]+/[\w.-]+#\d", text)
+
+
+# Sentences that a fact-check found wrong or too strong on 22 December 2026.
+WRONG_PHRASES = ("about the number of requests from the same function", "Issue 6064, about the number of requests", "Related issue open",
+                 "First runs are not affected", "two busy API endpoints", "only the newest version, use", "takes the first version keeps working",
+                 "lists only 10 per page.", "versions per page ([", "When a version is given, ask for")
+
+
+def test_wrong_phrases_do_not_come_back(site):
+    out, pages = site
+    texts = {p: (out / p / "index.html").read_text() for p in pages}
+    texts.update({"README": (ROOT / "README.md").read_text(), "data": (out / "data/projects.json").read_text()})
+    for name, text in texts.items():
+        for phrase in WRONG_PHRASES:
+            assert phrase not in text, (name, phrase)
+    assert "this change will stop the update check from finding updates" in texts["projects/unigetui/"]
+    assert "Keep the first request for recent_downloads" in texts["projects/gsd-core/"]

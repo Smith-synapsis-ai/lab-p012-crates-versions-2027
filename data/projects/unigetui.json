@@ -7,14 +7,14 @@
  "grade": "fails",
  "grade_reason": "",
  "where": "Cargo packages",
- "summary": "The Cargo part of UniGetUI reads the versions list for update checks, package details, the version picker and installs. With null, the install code throws its own \"Null response\" error, and the other places call a list function on null, which throws too. The crates.io team has an open issue here about the number of requests from the same function.",
- "fix": "For update checks, ask for ?include= and compare with max_stable_version. Where the code needs the list, read /crates/{id}/versions?per_page=100 and follow meta.next_page. For one known version, ask for /crates/{id}/{version}, which the client can already do.",
- "status": "related-issue-open",
+ "summary": "The Cargo part of UniGetUI reads the versions list for update checks, package details, the version picker and installs. With null, the install code throws its own \"Null response\" error, and the other places call a list function on null, which throws too. The crates.io team has an open issue here. It is about the number of requests, and it also says that this change will stop the update check from finding updates.",
+ "fix": "For update checks, read the sparse index, which has vers and yanked for each version, or ask for ?include= and use default_version. The crates.io team suggests both in the issue. Where the code needs the list, read /crates/{id}/versions?per_page=100 and follow meta.next_page. For one known version, ask for /crates/{id}/{version}, which the client can already do.",
+ "status": "issue-open",
  "fixed": null,
  "searched": "2026-12-22",
  "links": [
   {
-   "label": "Issue 6064, about the number of requests",
+   "label": "Issue 6064, covers the request volume and this change",
    "url": "https://github.com/Devolutions/UniGetUI/issues/6064",
    "state": "open"
   }

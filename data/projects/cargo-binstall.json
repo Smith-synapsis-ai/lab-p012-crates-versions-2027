@@ -7,7 +7,7 @@
  "grade": "unaffected",
  "grade_reason": "The command itself uses the sparse index. Only a library function that the command does not call is hit.",
  "where": "a library function only",
- "summary": "The cargo-binstall command reads versions from the sparse index, which does not change. The API code that does change is a public function of the library crate binstalk-registry, fetch_crate_cratesio_api(). In this repository we found one caller, a test. Programs that call that function themselves with a version range will get an error.",
+ "summary": "The cargo-binstall command reads versions from the sparse index, which does not change. The API code that does change is a function of the library crate binstalk-registry, fetch_crate_cratesio_api(), behind the optional feature crates_io_api. In this repository we found one caller, a test. Programs that call that function themselves with a version range will get an error.",
  "fix": "In fetch_crate_cratesio_versions(), read /crates/{name}/versions page by page for the case that is not an exact version. Or drop the function in favour of the sparse index.",
  "status": "no-issue-found",
  "fixed": null,
