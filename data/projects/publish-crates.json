@@ -1,0 +1,52 @@
+{
+ "repo": "katyo/publish-crates",
+ "name": "publish-crates",
+ "stars": 80,
+ "commit": "5e67639f17e8a1f221e804c2bd47f7a253e45dac",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "GitHub Action that publishes crates",
+ "summary": "This GitHub Action publishes Rust crates. First it asks crates.io for the versions of each crate in the workspace, and of the dependencies from outside. From 1 February 2027 that list is null. The action then stops with a TypeError, normally before it publishes anything. The versions v1 and v2 and the main branch have the same line, and no input of the action skips the request. The last commit is from 14 January 2025.",
+ "fix": "In getCrateInfo(), ask for https://crates.io/api/v1/crates/{name}/versions?per_page=100 and follow meta.next_page until it is null. The entries have the same num, created_at and dl_path, and a crate that does not exist still gives 404. One page is not enough: the action also looks for a version that fits each dependency, and clap, for example, has 465 versions. Then build dist/ again and move the tags v1 and v2.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "js:publish-crates",
+ "sites": [
+  {
+   "file": "src/crates.ts",
+   "line": 26,
+   "text": "const url = `https://crates.io/api/v1/crates/${crate}`",
+   "rule": "null-fields",
+   "grade": "fails",
+   "note": "Null has no map. The error goes to setFailed(), so the step and the job fail.",
+   "evidence": [
+    {
+     "file": "src/crates.ts",
+     "line": 58,
+     "text": "return data.versions.map("
+    },
+    {
+     "file": "src/package.ts",
+     "line": 185,
+     "text": "const published_versions = await getCrateVersions(package_name)"
+    },
+    {
+     "file": "src/package.ts",
+     "line": 260,
+     "text": "const versions = await getCrateVersions(dependency_name)"
+    },
+    {
+     "file": "src/main.ts",
+     "line": 145,
+     "text": "setFailed(`${err}`)"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}
