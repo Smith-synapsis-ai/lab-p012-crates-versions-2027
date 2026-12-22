@@ -1,18 +1,18 @@
 {
- "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/workflows/repro.yml",
+ "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51150559564",
  "date": "2026-12-22",
  "results": {
   "jq:cargo-semver-checks": {
    "what": "We ran the line that reads the list, copied from the script.",
-   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
   },
   "jq:pest": {
    "what": "We ran the line that reads the list, copied from the script.",
-   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
   },
   "jq:spin": {
    "what": "We ran the line that reads the list, copied from the script.",
-   "output": "jq: error: Cannot iterate over null (null)\nexit code 5"
+   "output": "jq: error (at <stdin>:36): Cannot iterate over null (null)\nexit code 5"
   },
   "jq:gptcommit": {
    "what": "We ran the line that reads the list, copied from the script.",
@@ -28,35 +28,36 @@
   },
   "ruby:map": {
    "what": "We ran the line that reads the list in Ruby.",
-   "output": "undefined method 'map' for nil (NoMethodError)"
+   "output": "undefined method `map' for nil (NoMethodError)"
   },
   "crates_io_api": {
    "what": "We parsed the answer with serde into a type that has the three lists of CrateResponse in crates_io_api.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "tombi": {
    "what": "We parsed the answer with serde into a type that has the same field name, the same plain list and the same serde default.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "trunk": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "cargo-vet": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "install-action": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "todo-or-die": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   },
   "nix-init": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list.",
-   "output": "invalid type: null, expected a sequence"
+   "output": "invalid type: null, expected a sequence at line 34 column 17"
   }
- }
+ },
+ "tools": "jq 1.8.1, Node.js 24.24.0, Ruby 3.3.8, rustc 1.100.1 with serde 1 and serde_json 1"
 }

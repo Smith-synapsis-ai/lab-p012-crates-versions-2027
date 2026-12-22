@@ -41,7 +41,7 @@ RULES = {
     "null-fields": ("Lists are null", "GET /api/v1/crates/{name} returns versions, keywords and categories as null"),
     "include-400": ("400 Bad Request", "?include=versions and ?include=full return 400 Bad Request"),
     "versions-page": ("Only 10 versions", "GET /api/v1/crates/{name}/versions without per_page returns the first 10 versions"),
-    "library": ("Through a library", "The code calls crates.io through the library crates_io_api, which needs the lists that become null"),
+    "library": ("Through a library", "get_crate() and full_crate() of the library crates_io_api cannot read the answer when its lists are null"),
 }
 CSS = """
 :root{color-scheme:light dark;--bg:#fff;--ink:#1a2129;--soft:#56616e;--line:#d8dee5;--panel:#f4f6f9;--link:#0b57a4;
@@ -226,11 +226,11 @@ def project_page(data, r) -> str:
     body.append(f"<h2>{'What to do' if r['grade'] in ('fixed', 'unaffected') else 'Smallest fix'}</h2><p>{esc(r['fix'])}</p>")
     if r["grade"] not in ("fixed", "unaffected"):
         body.append('<p class="soft">This is our suggestion from reading the code. We have not tested it in the project.</p>')
-    body.append("<h2>Is it being fixed?</h2>")
+    body.append("<h2>Issues and pull requests</h2>" if r["grade"] == "fixed" else "<h2>Is it being fixed?</h2>")
     if r["links"]:
         body.append('<ul class="links">' + "".join(f"<li>{link(x['url'], x['label'])}: {esc(x['state'])}</li>" for x in r["links"]) + f'</ul><p class="soft">State on {day(r["searched"])}.</p>')
     else:
-        body.append(f"<p>On {day(r['searched'])} we searched the issues and pull requests of {link('https://github.com/' + r['repo'], r['repo'])} from 17 December on and found none about this change. We may have missed one.</p>")
+        body.append(f"<p>On {day(r['searched'])} we searched the issues and pull requests of {link('https://github.com/' + r['repo'], r['repo'])} from 17 December on for “crates.io” and found none about this change. We may have missed one.</p>")
     hit, rest = hits(r), [s for s in r["sites"] if s["grade"] == "unaffected"]
     if r.get("proof"):
         body.append('<h2>The fix in the code</h2><ul class="links">' + "".join(
