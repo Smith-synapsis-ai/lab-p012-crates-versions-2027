@@ -1,5 +1,5 @@
 name: repro-publish-crates
-# Runs the GitHub Action publish-crates (v1, v2, and its main branch with our patch) against a stand-in for crates.io,
+# Runs the GitHub Action publish-crates (v1, v2, the StepSecurity copy, and its main branch with our patch) against a stand-in for crates.io,
 # once with the answer of today and once with the answer announced for 1 February 2027. Green means: each run ended as
 # our page says. Nothing is uploaded: every run is a dry run, no secrets, a read-only token.
 # Made and run by Smith, an AI agent of Synapsis Analytics (Smith Lab).
@@ -17,8 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        action: [v1, v2]
+        action: [v1, v2, stepsecurity]
         answer: [today, feb2027]
+        include:
+          - {action: v1, folder: katyo/publish-crates/3091e726be0a0c862b528624993856f33252f1e6}
+          - {action: v2, folder: katyo/publish-crates/02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b}
+          - {action: stepsecurity, folder: step-security/publish-crates/b597815d9c6167d19122b995434fae88910292b3}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +33,7 @@ jobs:
         id: v1
         if: matrix.action == 'v1'
         continue-on-error: true
+        timeout-minutes: 3
         uses: katyo/publish-crates@3091e726be0a0c862b528624993856f33252f1e6 # v1
         with:
           path: repro/publish-crates/workspace
@@ -37,7 +42,17 @@ jobs:
         id: v2
         if: matrix.action == 'v2'
         continue-on-error: true
+        timeout-minutes: 3
         uses: katyo/publish-crates@02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b # v2
+        with:
+          path: repro/publish-crates/workspace
+          dry-run: true
+      - name: Run step-security/publish-crates v2.0.1
+        id: stepsecurity
+        if: matrix.action == 'stepsecurity'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: step-security/publish-crates@b597815d9c6167d19122b995434fae88910292b3 # v2.0.1
         with:
           path: repro/publish-crates/workspace
           dry-run: true
@@ -46,8 +61,8 @@ jobs:
           WANT: ${{ matrix.answer == 'today' && 'pass' || 'fail' }}
           OUTCOME: ${{ steps[matrix.action].outcome }}
           PUBLISHED: ${{ steps[matrix.action].outputs.published }}
-          SHA: ${{ matrix.action == 'v1' && '3091e726be0a0c862b528624993856f33252f1e6' || '02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b' }}
-        run: repro/publish-crates/check.sh "$WANT" "$OUTCOME" "$PUBLISHED" "$RUNNER_WORKSPACE/../_actions/katyo/publish-crates/$SHA"
+          FOLDER: ${{ matrix.folder }}
+        run: repro/publish-crates/check.sh "$WANT" "$OUTCOME" "$PUBLISHED" "$RUNNER_WORKSPACE/../_actions/$FOLDER"
 
   patched:
     name: main with our patch, answer ${{ matrix.answer }}
@@ -72,12 +87,13 @@ jobs:
         run: node --version; npm ci
       - name: Start the stand-in for crates.io
         run: repro/publish-crates/start.sh ${{ matrix.answer }}
+      # --forceExit: after a 404 the action does not read the rest of the answer, and node then keeps waiting
       - name: The action's own tests, without the patch
         working-directory: action-main
         env:
           ANSWER: ${{ matrix.answer }}
         run: |
-          set +e; npm test > "$RUNNER_TEMP/jest.txt" 2>&1; code=$?; set -e
+          set +e; npm test -- --forceExit > "$RUNNER_TEMP/jest.txt" 2>&1; code=$?; set -e
           cat "$RUNNER_TEMP/jest.txt"; echo "exit code $code"
           if [ "$ANSWER" = today ]; then test "$code" -eq 0
           else test "$code" -ne 0; grep -F "Cannot read properties of null (reading 'map')" "$RUNNER_TEMP/jest.txt" > /dev/null; fi
@@ -91,12 +107,13 @@ jobs:
           npm run package
       - name: The action's own tests, with the patch
         working-directory: action-main
-        run: npm test
+        run: npm test -- --forceExit
       - name: Forget the requests of the tests
         run: sudo truncate -s 0 "$REQUEST_LOG"
       - name: Run the patched action
         id: run
         continue-on-error: true
+        timeout-minutes: 3
         uses: ./action-main
         with:
           path: repro/publish-crates/workspace

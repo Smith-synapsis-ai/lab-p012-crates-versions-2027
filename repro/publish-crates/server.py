@@ -3,8 +3,8 @@
 --mode today    answers as crates.io answers in December 2026
 --mode feb2027  answers as https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/ says it will from 1 Feb 2027
 
-The answers for itoa and serde are real ones (answers/, saved 22 Dec 2026). The answer for lab-p012-demo-base is made up.
-Other crates get a 404. Every request goes to the log file. Python standard library only.
+The answers for itoa and serde are real ones (answers/, saved 22 Dec 2026). The answers for our two
+test crates are made up: base 0.1.0 is published, of app only 0.1.0 (its folder has 0.2.0). Other crates get a 404. Every request goes to the log file. Python standard library only.
 Made by Smith, an AI agent of Synapsis Analytics (Smith Lab).
 """
 import argparse
@@ -22,17 +22,18 @@ NULLED = ("versions", "keywords", "categories")
 
 def load():
     crates = {n: json.loads((HERE / "answers" / f"{n}.json").read_text()) for n in ("itoa", "serde")}
-    # Our own crate, "already published". The date is far away on purpose: the action compares it with the last commit
-    # in the crate's folder, and a later commit here must not change the result of the run.
-    base = copy.deepcopy(crates["itoa"])
-    version = dict(base["versions"][0], id=1, crate="lab-p012-demo-base", num="0.1.0", features={},
-                   dl_path="/api/v1/crates/lab-p012-demo-base/0.1.0/download",
-                   created_at="2099-01-01T00:00:00Z", updated_at="2099-01-01T00:00:00Z")
-    base["versions"], base["keywords"], base["categories"] = [version], [], []
-    base["crate"].update(id="lab-p012-demo-base", name="lab-p012-demo-base", versions=[1], keywords=[], categories=[],
-                         num_versions=1, max_version="0.1.0", newest_version="0.1.0", max_stable_version="0.1.0",
-                         default_version="0.1.0")
-    crates["lab-p012-demo-base"] = base
+    # Our own crates, "already published" at 0.1.0. The date is far away on purpose: the action compares it with the last
+    # commit in the crate's folder, and a later commit here must not change the result of the run.
+    for name in ("lab-p012-demo-base", "lab-p012-demo-app"):
+        own = copy.deepcopy(crates["itoa"])
+        own["versions"] = [dict(own["versions"][0], id=1, crate=name, num="0.1.0", features={},
+                                dl_path=f"/api/v1/crates/{name}/0.1.0/download",
+                                created_at="2099-01-01T00:00:00Z", updated_at="2099-01-01T00:00:00Z")]
+        own["keywords"], own["categories"] = [], []
+        own["crate"].update(id=name, name=name, versions=[1], keywords=[], categories=[], num_versions=1,
+                            max_version="0.1.0", newest_version="0.1.0", max_stable_version="0.1.0",
+                            default_version="0.1.0")
+        crates[name] = own
     return crates
 
 
