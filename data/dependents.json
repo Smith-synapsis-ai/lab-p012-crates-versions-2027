@@ -1,0 +1,2020 @@
+{
+ "library": "crates_io_api",
+ "library_version": "0.12.0",
+ "read": "2026-12-22",
+ "listed": 67,
+ "source": "https://crates.io/crates/crates_io_api/reverse_dependencies",
+ "repro_run": "",
+ "methods": [
+  {
+   "method": "get_crate",
+   "sync_line": 115,
+   "async_line": 215,
+   "endpoint": "/crates/{name}",
+   "effect": "fails",
+   "why": "The answer type CrateResponse has the three lists as plain Vec, and null is not a list.",
+   "evidence": [
+    {
+     "file": "src/types.rs",
+     "line": 443,
+     "text": "pub versions: Vec<Version>,"
+    },
+    {
+     "file": "src/types.rs",
+     "line": 442,
+     "text": "pub keywords: Vec<Keyword>,"
+    },
+    {
+     "file": "src/types.rs",
+     "line": 439,
+     "text": "pub categories: Vec<Category>,"
+    }
+   ]
+  },
+  {
+   "method": "full_crate",
+   "sync_line": 223,
+   "async_line": 325,
+   "endpoint": "/crates/{name}, then downloads, owners, reverse dependencies, and authors and dependencies of versions",
+   "effect": "fails",
+   "why": "It calls get_crate() first.",
+   "evidence": [
+    {
+     "file": "src/sync_client.rs",
+     "line": 224,
+     "text": "let resp = self.get_crate(name)?;"
+    },
+    {
+     "file": "src/async_client.rs",
+     "line": 326,
+     "text": "let krate = self.get_crate(name).await?;"
+    }
+   ]
+  },
+  {
+   "method": "crates",
+   "sync_line": 296,
+   "async_line": 376,
+   "endpoint": "/crates",
+   "effect": "unaffected",
+   "why": "The list endpoint is not part of the change. In its answer the lists of each crate are null already, and the type accepts that.",
+   "evidence": [
+    {
+     "file": "src/types.rs",
+     "line": 356,
+     "text": "pub versions: Vec<Version>,"
+    },
+    {
+     "file": "src/types.rs",
+     "line": 355,
+     "text": "#[serde(default)]"
+    }
+   ]
+  },
+  {
+   "method": "crates_stream",
+   "sync_line": null,
+   "async_line": 383,
+   "endpoint": "/crates, page by page",
+   "effect": "unaffected",
+   "why": "It calls crates().",
+   "evidence": []
+  },
+  {
+   "method": "summary",
+   "sync_line": 107,
+   "async_line": 207,
+   "endpoint": "/summary",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "crate_downloads",
+   "sync_line": 121,
+   "async_line": 222,
+   "endpoint": "/crates/{name}/downloads",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "crate_owners",
+   "sync_line": 127,
+   "async_line": 228,
+   "endpoint": "/crates/{name}/owners",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "crate_reverse_dependencies_page",
+   "sync_line": 136,
+   "async_line": 236,
+   "endpoint": "/crates/{name}/reverse_dependencies?per_page=100",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "crate_reverse_dependencies",
+   "sync_line": 159,
+   "async_line": 261,
+   "endpoint": "/crates/{name}/reverse_dependencies?per_page=100",
+   "effect": "unaffected",
+   "why": "It asks for page after page until one is empty.",
+   "evidence": []
+  },
+  {
+   "method": "crate_reverse_dependency_count",
+   "sync_line": 181,
+   "async_line": 285,
+   "endpoint": "/crates/{name}/reverse_dependencies?per_page=100",
+   "effect": "unaffected",
+   "why": "It reads the total of the first page.",
+   "evidence": []
+  },
+  {
+   "method": "crate_authors",
+   "sync_line": 187,
+   "async_line": 291,
+   "endpoint": "/crates/{name}/{version}/authors",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "crate_dependencies",
+   "sync_line": 197,
+   "async_line": 299,
+   "endpoint": "/crates/{name}/{version}/dependencies",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  },
+  {
+   "method": "user",
+   "sync_line": 304,
+   "async_line": 388,
+   "endpoint": "/users/{name}",
+   "effect": "unaffected",
+   "why": "Not part of the change.",
+   "evidence": []
+  }
+ ],
+ "releases": [
+  {
+   "version": "0.4.1",
+   "file": "src/types.rs",
+   "line": 132
+  },
+  {
+   "version": "0.5.1",
+   "file": "src/types.rs",
+   "line": 142
+  },
+  {
+   "version": "0.6.1",
+   "file": "src/types.rs",
+   "line": 142
+  },
+  {
+   "version": "0.7.3",
+   "file": "src/types.rs",
+   "line": 155
+  },
+  {
+   "version": "0.8.2",
+   "file": "src/types.rs",
+   "line": 383
+  },
+  {
+   "version": "0.9.0",
+   "file": "src/types.rs",
+   "line": 395
+  },
+  {
+   "version": "0.11.0",
+   "file": "src/types.rs",
+   "line": 395
+  },
+  {
+   "version": "0.12.0",
+   "file": "src/types.rs",
+   "line": 443
+  }
+ ],
+ "dependents": [
+  {
+   "crate": "parity-publish",
+   "version": "0.10.19",
+   "released": "2026-12-09",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 191330,
+   "recent_downloads": 14099,
+   "repository": "https://github.com/paritytech/parity-publish",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "the status command",
+   "what": "Each crate of the workspace is shown as “Missing” with owner “No One”, because every error is read as: not on crates.io.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/status.rs",
+     "line": 49,
+     "method": "full_crate",
+     "text": "if let Ok(cra) = cratesio.full_crate(&member.name(), false).await {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "lib-cargo-crate",
+   "version": "0.2.5",
+   "released": "2024-12-19",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 183699,
+   "recent_downloads": 7595,
+   "repository": null,
+   "kind": "library",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "Info::fetch()",
+   "what": "fetch() returns the error to the program that uses this library.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/info.rs",
+     "line": 32,
+     "method": "get_crate",
+     "text": "Ok(ApiResponse { krate: self.client.get_crate(krate)?, owners: self.client.crate_owners(krate)? });",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-unmaintained",
+   "version": "2.1.0",
+   "released": "2026-08-04",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 59595,
+   "recent_downloads": 3052,
+   "repository": "https://github.com/trailofbits/cargo-unmaintained",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the check for outdated dependencies",
+   "what": "The run stops with the error when a dependency has a newer version that its requirement does not allow, and no fresh cache exists.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/on_disk_cache.rs",
+     "line": 309,
+     "method": "get_crate",
+     "text": "let crate_response = CRATES_IO_SYNC_CLIENT.get_crate(name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "reinhardt-commands",
+   "version": "0.3.26",
+   "released": "2026-12-15",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 14087,
+   "recent_downloads": 1773,
+   "repository": "https://github.com/kent8192/reinhardt-web",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the version prompt for new projects",
+   "what": "The prompt offers only the current version, not the list from crates.io.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/project_config.rs",
+     "line": 162,
+     "method": "get_crate",
+     "text": "let response = client.get_crate(CRATE_NAME).await.map_err(|e| {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "symposium",
+   "version": "0.7.0",
+   "released": "2026-11-19",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 1987,
+   "recent_downloads": 1550,
+   "repository": "https://github.com/symposium-dev/symposium",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "the validate command for plugins",
+   "what": "Each crate name is reported as “not found on crates.io” and counted as an error, unless the crates check is turned off.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/plugins.rs",
+     "line": 1874,
+     "method": "get_crate",
+     "text": "client.get_crate(crate_name).await.is_ok()",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-info",
+   "version": "0.7.7",
+   "released": "2024-09-06",
+   "requirement": "^0.8",
+   "optional": false,
+   "downloads": 109882,
+   "recent_downloads": 1048,
+   "repository": "https://gitlab.com/imp/cargo-info.git",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the whole command",
+   "what": "cargo info stops with the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 83,
+     "method": "get_crate",
+     "text": ".map(|krate| client.get_crate(krate))",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "graphix-package",
+   "version": "0.9.0",
+   "released": "2026-05-09",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 2991,
+   "recent_downloads": 793,
+   "repository": "https://github.com/graphix-lang/graphix",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "adding and updating packages",
+   "what": "add_packages() and update() return the error, unless the crates.io check is skipped. Rebuilding fails only when the source is not in the local cargo registry.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/lib.rs",
+     "line": 747,
+     "method": "get_crate",
+     "text": "self.cratesio.get_crate(&crate_name).await.with_context(|| {",
+     "note": ""
+    },
+    {
+     "file": "src/lib.rs",
+     "line": 927,
+     "method": "get_crate",
+     "text": ".get_crate(crate_name)",
+     "note": ""
+    },
+    {
+     "file": "src/lib.rs",
+     "line": 385,
+     "method": "get_crate",
+     "text": "let cr = crates_io.get_crate(\"graphix-shell\").await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "reinhardt-dentdelion",
+   "version": "0.3.26",
+   "released": "2026-12-15",
+   "requirement": "^0.12.0",
+   "optional": true,
+   "downloads": 9023,
+   "recent_downloads": 780,
+   "repository": "https://github.com/kent8192/reinhardt-web",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "CratesIoClient (feature cli, off by default)",
+   "what": "get_crate_info(), get_versions() and get_latest_version() return the error. plugin_exists() says false for each plugin.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates_io.rs",
+     "line": 130,
+     "method": "get_crate",
+     "text": "self.client.get_crate(name).await.map_err(|e| {",
+     "note": ""
+    },
+    {
+     "file": "src/crates_io.rs",
+     "line": 167,
+     "method": "get_crate",
+     "text": "let response = self.client.get_crate(name).await.map_err(|e| {",
+     "note": ""
+    },
+    {
+     "file": "src/crates_io.rs",
+     "line": 304,
+     "method": "get_crate",
+     "text": "self.client.get_crate(name).await.is_ok()",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "symposium-pm-cargo",
+   "version": "0.1.1",
+   "released": "2026-11-19",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 743,
+   "recent_downloads": 743,
+   "repository": "https://github.com/symposium-dev/symposium",
+   "kind": "library",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses only crates().",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/lib.rs",
+     "line": 287,
+     "method": "crates",
+     "text": "let page = client.crates(cq).await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-crev",
+   "version": "0.27.1",
+   "released": "2026-04-12",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 113431,
+   "recent_downloads": 599,
+   "repository": "https://github.com/crev-dev/cargo-crev",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the download counts",
+   "what": "The counts are dropped. An old cached answer is used when there is one.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates_io.rs",
+     "line": 32,
+     "method": "get_crate",
+     "text": "Ok(client.get_crate(crate_)?)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-seek",
+   "version": "0.2.0",
+   "released": "2026-07-08",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 3391,
+   "recent_downloads": 463,
+   "repository": "https://github.com/tareqimbasher/cargo-seek",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the crate details and features",
+   "what": "The status line says that the details or the features could not be loaded. The search keeps working.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/search/crate_search_manager.rs",
+     "line": 210,
+     "method": "get_crate",
+     "text": "response = crates_io_client.get_crate(&name) => response,",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-bounds",
+   "version": "0.2.4",
+   "released": "2025-04-01",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 4319,
+   "recent_downloads": 407,
+   "repository": "https://github.com/vivax3794/cargo_bounds",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the lookup of the versions",
+   "what": "It stops with the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 472,
+     "method": "get_crate",
+     "text": "let dep = client.get_crate(dep)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "memflowup",
+   "version": "0.2.0",
+   "released": "2024-10-05",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 20769,
+   "recent_downloads": 189,
+   "repository": "https://github.com/memflow/memflowup",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check",
+   "what": "No new version is reported any more.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 70,
+     "method": "get_crate",
+     "text": "let memflowup = client.get_crate(crate_name!())?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "crates-tui",
+   "version": "0.1.26",
+   "released": "2026-11-26",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 30378,
+   "recent_downloads": 166,
+   "repository": "https://github.com/ratatui-org/crates-tui",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the crate details",
+   "what": "An error popup opens in place of the details. The search list keeps working.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates_io_api_helper.rs",
+     "line": 106,
+     "method": "get_crate",
+     "text": ".get_crate(crate_name)",
+     "note": ""
+    },
+    {
+     "file": "src/crates_io_api_helper.rs",
+     "line": 121,
+     "method": "full_crate",
+     "text": ".full_crate(crate_name, false)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cw-optimizoor",
+   "version": "0.10.1",
+   "released": "2026-03-22",
+   "requirement": "^0.8",
+   "optional": false,
+   "downloads": 25787,
+   "recent_downloads": 129,
+   "repository": "https://github.com/mandrean/cw-optimizoor",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check",
+   "what": "No new version is reported any more. The optimizer itself is not hit.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/self_updater.rs",
+     "line": 19,
+     "method": "get_crate",
+     "text": ".get_crate(&crate_name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "publish-crates",
+   "version": "0.1.2",
+   "released": "2026-12-15",
+   "requirement": "^0",
+   "optional": false,
+   "downloads": 12454,
+   "recent_downloads": 103,
+   "repository": "https://github.com/romnn/publish-crates",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the wait after each publish",
+   "what": "cargo publish succeeds, and then the check that the new version is available returns the error. The run stops there, so the crates that wait for this one are not published.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/registry.rs",
+     "line": 19,
+     "method": "get_crate",
+     "text": "let info = match api.get_crate(&self.inner.name).await {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-release-oxc",
+   "version": "0.0.45",
+   "released": "2026-11-17",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 34261,
+   "recent_downloads": 87,
+   "repository": "https://github.com/oxc-project/cargo-release-oxc",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the publish command",
+   "what": "It stops at the first package, before it publishes: it cannot tell whether the version is already on crates.io.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/publish.rs",
+     "line": 94,
+     "method": "get_crate",
+     "text": "match self.client.get_crate(package) {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "turbocommit",
+   "version": "3.3.0",
+   "released": "2026-09-23",
+   "requirement": "^0.8.1",
+   "optional": false,
+   "downloads": 56278,
+   "recent_downloads": 77,
+   "repository": "https://forge.dikka.dev/lab/turboCommit",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check",
+   "what": "No new version is reported any more.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/util.rs",
+     "line": 168,
+     "method": "get_crate",
+     "text": "let turbo = match client.get_crate(\"turbocommit\").await {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "binswap-github",
+   "version": "0.1.7",
+   "released": "2024-01-05",
+   "requirement": "^0.9.0",
+   "optional": false,
+   "downloads": 10845,
+   "recent_downloads": 72,
+   "repository": "https://github.com/oeb25/binswap",
+   "kind": "library",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It lists crates_io_api as a dependency, but its code does not use it.",
+   "empty_list_ok": null,
+   "calls": []
+  },
+  {
+   "crate": "cargo-resolvediff",
+   "version": "1.1.4",
+   "released": "2026-11-10",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 329,
+   "recent_downloads": 70,
+   "repository": "https://github.com/GiGainfosystems/cargo-resolvediff",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "major updates",
+   "what": "fetch_versions_for() returns the error, so the search for major updates stops.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/major_updates.rs",
+     "line": 72,
+     "method": "get_crate",
+     "text": "let info = match client.get_crate(package) {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-downgrade",
+   "version": "0.1.3",
+   "released": "2026-06-05",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 305,
+   "recent_downloads": 59,
+   "repository": null,
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the lookup of older versions",
+   "what": "It stops with the error at the first crate.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/lib.rs",
+     "line": 152,
+     "method": "get_crate",
+     "text": "let crate_data = cratesio_api_client.get_crate(crate_name).await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "depth",
+   "version": "0.0.4",
+   "released": "2023-11-19",
+   "requirement": "^0.8.2",
+   "optional": false,
+   "downloads": 6756,
+   "recent_downloads": 53,
+   "repository": "https://github.com/wiseaidev/depth",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the dependency tree",
+   "what": "It stops with the error at the first crate.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/package.rs",
+     "line": 188,
+     "method": "get_crate",
+     "text": "let crate_info = client.get_crate(&package_name.0)?.crate_data;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "mcp-rust-docs",
+   "version": "0.1.1",
+   "released": "2025-08-30",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 1220,
+   "recent_downloads": 52,
+   "repository": "https://github.com/46ki75/mcp-rust-docs",
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses only crates().",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/repository/crates_io.rs",
+     "line": 27,
+     "method": "crates",
+     "text": ".crates(query)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-libyear",
+   "version": "0.1.1",
+   "released": "2025-09-13",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 1956,
+   "recent_downloads": 42,
+   "repository": "https://github.com/HKalbasi/cargo-libyear",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "the whole command",
+   "what": "Each package is skipped without a message, so the total is 0 years.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 129,
+     "method": "get_crate",
+     "text": "let k = client.get_crate(&d.name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "indicate",
+   "version": "0.2.1",
+   "released": "2023-10-08",
+   "requirement": "^0.8",
+   "optional": false,
+   "downloads": 4532,
+   "recent_downloads": 42,
+   "repository": "https://github.com/volvo-cars/cargo-indicate",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the crates.io fields of a query",
+   "what": "Downloads, number of versions and yanked are null. The error is printed.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates_io.rs",
+     "line": 57,
+     "method": "get_crate",
+     "text": "match self.client.get_crate(crate_name)  {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "autogpt",
+   "version": "0.4.5",
+   "released": "2026-05-21",
+   "requirement": "^0.12.0",
+   "optional": true,
+   "downloads": 8689,
+   "recent_downloads": 39,
+   "repository": "https://github.com/wiseaidotdev/autogpt",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check (feature cli, off by default)",
+   "what": "No new version is reported any more.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/common/utils.rs",
+     "line": 1407,
+     "method": "get_crate",
+     "text": "let crate_data = client.get_crate(\"autogpt\").await.ok()?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "symposium-ferris",
+   "version": "1.0.3",
+   "released": "2026-01-29",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 354,
+   "recent_downloads": 39,
+   "repository": "https://github.com/symposium-dev/symposium",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "fetching the source of a crate",
+   "what": "For a version range, or a crate that the project does not use, the answer is “crate not found”.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crate_sources/version.rs",
+     "line": 91,
+     "method": "get_crate",
+     "text": ".get_crate(crate_name)",
+     "note": ""
+    },
+    {
+     "file": "src/crate_sources/version.rs",
+     "line": 108,
+     "method": "get_crate",
+     "text": ".get_crate(crate_name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "fossdb",
+   "version": "0.0.1",
+   "released": "2026-01-03",
+   "requirement": "^0.12",
+   "optional": true,
+   "downloads": 194,
+   "recent_downloads": 37,
+   "repository": "https://github.com/fossable/fossdb/",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the crates.io collector (feature collector-rust, on by default)",
+   "what": "New and updated crates are not saved.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/collectors/crates_io.rs",
+     "line": 85,
+     "method": "full_crate",
+     "text": "match self.client.full_crate(&crate_name, false).await {",
+     "note": ""
+    },
+    {
+     "file": "src/collectors/crates_io.rs",
+     "line": 158,
+     "method": "full_crate",
+     "text": "match self.client.full_crate(&crate_name, false).await {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "nodium-app",
+   "version": "0.1.1",
+   "released": "2023-04-21",
+   "requirement": "^0.5.1",
+   "optional": false,
+   "downloads": 3280,
+   "recent_downloads": 37,
+   "repository": null,
+   "kind": "library",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses only the type Crate and calls no function of the library.",
+   "empty_list_ok": null,
+   "calls": []
+  },
+  {
+   "crate": "tmaze",
+   "version": "1.18.0",
+   "released": "2026-07-22",
+   "requirement": "^0.11.0",
+   "optional": true,
+   "downloads": 21259,
+   "recent_downloads": 35,
+   "repository": "https://github.com/ur-fault/tmaze",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check (feature updates, on by default)",
+   "what": "No new version is reported any more. The error is logged only when the setting show_errors is on.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/updates.rs",
+     "line": 13,
+     "method": "full_crate",
+     "text": ".full_crate(env!(\"CARGO_PKG_NAME\"), false)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "uncrate-core",
+   "version": "0.0.1",
+   "released": "2026-08-04",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 74,
+   "recent_downloads": 35,
+   "repository": null,
+   "kind": "library",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It makes no call. It passes the two clients on to other programs, and get_crate() and full_crate() fail there too.",
+   "empty_list_ok": null,
+   "calls": []
+  },
+  {
+   "crate": "tmplgen",
+   "version": "1.3.1",
+   "released": "2019-03-04",
+   "requirement": "^0.4",
+   "optional": false,
+   "downloads": 37603,
+   "recent_downloads": 31,
+   "repository": "https://github.com/Cogitri/tmplgen",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "templates for crates",
+   "what": "A crate is not recognised as one: any error counts as “not on crates.io”. When the type is given, the crate data cannot be read.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/lib/crates.rs",
+     "line": 39,
+     "method": "full_crate",
+     "text": "&mut || client.full_crate(crate_name, false),",
+     "note": ""
+    },
+    {
+     "file": "src/lib/crates.rs",
+     "line": 105,
+     "method": "get_crate",
+     "text": "let query_result = client.get_crate(crate_name)?;",
+     "note": ""
+    },
+    {
+     "file": "src/lib/helpers.rs",
+     "line": 38,
+     "method": "get_crate",
+     "text": ".get_crate(&pkg_name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-bless",
+   "version": "0.4.1",
+   "released": "2026-08-22",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 435,
+   "recent_downloads": 27,
+   "repository": "https://github.com/Ruffian-L/cargo-bless",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the live data for its suggestions",
+   "what": "It says that live data is not available, and goes on without it.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/intel.rs",
+     "line": 134,
+     "method": "get_crate",
+     "text": ".get_crate(name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-emanate",
+   "version": "0.4.3",
+   "released": "2023-11-04",
+   "requirement": "^0.8.1",
+   "optional": false,
+   "downloads": 12633,
+   "recent_downloads": 27,
+   "repository": "https://github.com/aspectron/cargo-emanate",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the check and publish commands",
+   "what": "check and the publish of a workspace stop with the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates.rs",
+     "line": 26,
+     "method": "get_crate",
+     "text": "let crt = self.client.get_crate(name).await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "kovi-cli",
+   "version": "0.8.1",
+   "released": "2026-07-07",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 18194,
+   "recent_downloads": 27,
+   "repository": "https://github.com/ThriceCola/Kovi",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the add, new and update commands",
+   "what": "new and update stop with a panic, because of unwrap(). add of a plugin from crates.io ends without a message and adds nothing.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/cmd.rs",
+     "line": 169,
+     "method": "get_crate",
+     "text": "let cli_info = client.get_crate(name).unwrap();",
+     "note": ""
+    },
+    {
+     "file": "src/cmd/add.rs",
+     "line": 87,
+     "method": "get_crate",
+     "text": "match client.get_crate(&crate_name) {",
+     "note": ""
+    },
+    {
+     "file": "src/cmd.rs",
+     "line": 198,
+     "method": "get_crate",
+     "text": "let a = client.get_crate(\"kovi\").unwrap();",
+     "note": "a test"
+    }
+   ]
+  },
+  {
+   "crate": "acknowledgements-rs",
+   "version": "2.1.0",
+   "released": "2026-12-15",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 6813,
+   "recent_downloads": 24,
+   "repository": "https://github.com/anvlkv/acknowledgements",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the lookup of the repositories",
+   "what": "The lookup stops at the first crate that is not in the cache.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 369,
+     "method": "get_crate",
+     "text": "let data = crates_io_client.get_crate(crate_name.as_str()).await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-copter",
+   "version": "0.3.0",
+   "released": "2026-03-24",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 243,
+   "recent_downloads": 15,
+   "repository": "https://github.com/imazen/cargo-copter",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "finding the latest version",
+   "what": "Dependents that have no given version cannot be resolved, and the run stops. With --crate and no --path, the version becomes 0.0.0.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/version.rs",
+     "line": 82,
+     "method": "get_crate",
+     "text": "let krate = api::get_client().get_crate(crate_name).map_err(|e| format!(\"Failed to fetch crate info: {}\", e))?;",
+     "note": ""
+    },
+    {
+     "file": "src/api.rs",
+     "line": 119,
+     "method": "get_crate",
+     "text": ".get_crate(crate_name)",
+     "note": ""
+    },
+    {
+     "file": "tests/api_integration_test.rs",
+     "line": 72,
+     "method": "get_crate",
+     "text": "let rgb_crate = client.get_crate(\"rgb\").expect(\"Failed to fetch rgb crate info\");",
+     "note": "a test"
+    }
+   ]
+  },
+  {
+   "crate": "cargo-latest",
+   "version": "0.1.0",
+   "released": "2021-04-18",
+   "requirement": "^0.7.0",
+   "optional": false,
+   "downloads": 1785,
+   "recent_downloads": 14,
+   "repository": "https://github.com/mfdorst/cargo-latest",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "the whole command",
+   "what": "It says “Crate … not found.” for each crate.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 21,
+     "method": "get_crate",
+     "text": "match client.get_crate(&arg) {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "rezon-cli",
+   "version": "0.2.1",
+   "released": "2023-09-20",
+   "requirement": "^0.8.1",
+   "optional": false,
+   "downloads": 13774,
+   "recent_downloads": 14,
+   "repository": null,
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the update check",
+   "what": "It warns that it cannot find the newest version, and goes on.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/util.rs",
+     "line": 168,
+     "method": "get_crate",
+     "text": "let response = client.get_crate(crate_name!()).await.ok();",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "get-blessed",
+   "version": "0.2.1",
+   "released": "2024-06-29",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 7635,
+   "recent_downloads": 11,
+   "repository": "https://github.com/josueBarretogit/get_blessed_rs",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the feature lists of the crates",
+   "what": "The features never load, without a message.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/tui/handler.rs",
+     "line": 306,
+     "method": "get_crate",
+     "text": "let response = client.get_crate(&crate_name).await;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "disperse",
+   "version": "0.1.1",
+   "released": "2025-08-01",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 9234,
+   "recent_downloads": 10,
+   "repository": "https://github.com/jelmer/disperse.git",
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses user() and crates(), which the change does not touch.",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/cargo.rs",
+     "line": 44,
+     "method": "user",
+     "text": "let user = client.user(user)?;",
+     "note": ""
+    },
+    {
+     "file": "src/cargo.rs",
+     "line": 48,
+     "method": "crates",
+     "text": "let owned_crates = client.crates(query.build())?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-sample",
+   "version": "0.3.0",
+   "released": "2024-11-21",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 4314,
+   "recent_downloads": 9,
+   "repository": null,
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It lists crates_io_api as a dependency, but its code does not use it.",
+   "empty_list_ok": null,
+   "calls": []
+  },
+  {
+   "crate": "crabst",
+   "version": "0.5.1",
+   "released": "2026-12-07",
+   "requirement": "^0.8.0",
+   "optional": false,
+   "downloads": 6756,
+   "recent_downloads": 9,
+   "repository": "https://github.com/orhanbalci/crabst.git",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the option -c (one crate)",
+   "what": "It stops with a panic, because of expect(). The options -u and -d use other endpoints.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 207,
+     "method": "get_crate",
+     "text": ".get_crate(&crate_name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "crates_cli",
+   "version": "0.2.2",
+   "released": "2022-06-07",
+   "requirement": "^0.8.0",
+   "optional": false,
+   "downloads": 5383,
+   "recent_downloads": 7,
+   "repository": "https://github.com/willothy/crates_cli",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "the show, deps and versions commands",
+   "what": "They say “No crate named … was found.” The find command uses another endpoint.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/util/crates.rs",
+     "line": 15,
+     "method": "get_crate",
+     "text": "match client.get_crate(search_name.trim()) {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "opensass",
+   "version": "0.0.6",
+   "released": "2025-06-03",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 3201,
+   "recent_downloads": 7,
+   "repository": "https://github.com/opensass/cli",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the add command",
+   "what": "It stops with the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/cmds/add.rs",
+     "line": 26,
+     "method": "get_crate",
+     "text": "let crate_info = client.get_crate(crate_name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "redskull",
+   "version": "0.1.3",
+   "released": "2026-06-16",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 105,
+   "recent_downloads": 6,
+   "repository": "https://github.com/fg-labs/redskull",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "recipes for crates from crates.io",
+   "what": "It stops with the error. A GitHub address as input skips crates.io.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/bin/main.rs",
+     "line": 397,
+     "method": "full_crate",
+     "text": "let crate_data = crates_client.full_crate(crate_name, true)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "ariane",
+   "version": "1.0.4",
+   "released": "2023-09-16",
+   "requirement": "^0.8.1",
+   "optional": false,
+   "downloads": 5837,
+   "recent_downloads": 5,
+   "repository": "https://github.com/N0fix/ariane",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the download and recover commands",
+   "what": "The download address of a crate comes from this answer, so no crate can be downloaded.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/info_gathering/krate.rs",
+     "line": 118,
+     "method": "get_crate",
+     "text": "client.get_crate(name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-compat",
+   "version": "0.1.3",
+   "released": "2025-10-22",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 774,
+   "recent_downloads": 5,
+   "repository": "https://github.com/BoyeGuillaume/cargo-compat",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "resolving dependencies",
+   "what": "The packages that are not in the cache cannot be fetched.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/crates.rs",
+     "line": 229,
+     "method": "get_crate",
+     "text": "let elem = async_client.get_crate(name).await;",
+     "note": ""
+    },
+    {
+     "file": "src/crates.rs",
+     "line": 268,
+     "method": "full_crate",
+     "text": "let elem = async_client.full_crate(name, true).await;",
+     "note": "nothing in the crate calls this function"
+    }
+   ]
+  },
+  {
+   "crate": "cargo-const",
+   "version": "0.2.1",
+   "released": "2025-12-05",
+   "requirement": ">=0.8.2",
+   "optional": false,
+   "downloads": 120,
+   "recent_downloads": 4,
+   "repository": "https://github.com/abelmarnk/cargo-const",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the compat command",
+   "what": "It stops with the error when the versions are not in its cache.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/provider.rs",
+     "line": 159,
+     "method": "get_crate",
+     "text": ".get_crate(crate_to_find)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-leap",
+   "version": "0.1.0",
+   "released": "2020-07-29",
+   "requirement": "^0.6.0",
+   "optional": false,
+   "downloads": 3302,
+   "recent_downloads": 4,
+   "repository": "https://github.com/daniel-samson/cargo-leap.git",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the download of a project template",
+   "what": "It stops with the message “Unable to find template crate”.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/app/registry.rs",
+     "line": 11,
+     "method": "get_crate",
+     "text": "let crate_response: CrateResponse = client.get_crate(name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "depdive",
+   "version": "0.1.0",
+   "released": "2021-08-11",
+   "requirement": "^0.7.1",
+   "optional": false,
+   "downloads": 4273,
+   "recent_downloads": 4,
+   "repository": "https://github.com/diem/whackadep",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the package-metrics report",
+   "what": "The crates.io part of each package is empty.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/cratesio.rs",
+     "line": 58,
+     "method": "get_crate",
+     "text": "let crate_info = self.crates_io_api_client.get_crate(name)?.crate_data;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "krate_info",
+   "version": "0.1.1",
+   "released": "2023-09-19",
+   "requirement": "^0.8.1",
+   "optional": false,
+   "downloads": 2699,
+   "recent_downloads": 4,
+   "repository": "https://github.com/N0fix/krate_info",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "Krate::from_name(), get_download_url(), get_features() and download()",
+   "what": "They return the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/krates.rs",
+     "line": 151,
+     "method": "get_crate",
+     "text": "client.get_crate(name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "symposium-crate-sources-proxy",
+   "version": "0.2.1",
+   "released": "2025-12-14",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 160,
+   "recent_downloads": 4,
+   "repository": "https://github.com/symposium-dev/symposium",
+   "kind": "library",
+   "grade": "fails",
+   "effect": "wrong",
+   "hit": "fetching the source of a crate",
+   "what": "For a version range, or a crate that the project does not use, the answer is “crate not found”.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/eg/rust/version.rs",
+     "line": 76,
+     "method": "get_crate",
+     "text": "let crate_info = client.get_crate(crate_name).await",
+     "note": ""
+    },
+    {
+     "file": "src/eg/rust/version.rs",
+     "line": 90,
+     "method": "get_crate",
+     "text": "let crate_info = client.get_crate(crate_name).await",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "apfsds-client",
+   "version": "0.4.0",
+   "released": "2026-02-05",
+   "requirement": "^0.11",
+   "optional": false,
+   "downloads": 80,
+   "recent_downloads": 3,
+   "repository": null,
+   "kind": "both",
+   "grade": "fails",
+   "effect": "silent",
+   "hit": "the emergency check",
+   "what": "The check fails and is logged each time, so the emergency stop no longer works.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/emergency.rs",
+     "line": 76,
+     "method": "get_crate",
+     "text": "let crate_info = client.get_crate(crate_name).await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "retrospective-crate-version-tagging",
+   "version": "0.1.1",
+   "released": "2024-10-17",
+   "requirement": "^0.11",
+   "optional": false,
+   "downloads": 1987,
+   "recent_downloads": 3,
+   "repository": "https://github.com/idanarye/retrospective-crate-version-tagging.git",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the detect command",
+   "what": "It stops with the error when there are releases to check.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/detect.rs",
+     "line": 140,
+     "method": "get_crate",
+     "text": "let crate_data = client.get_crate(crate_name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "rustars",
+   "version": "0.1.1",
+   "released": "2020-07-06",
+   "requirement": "^0.6",
+   "optional": false,
+   "downloads": 2761,
+   "recent_downloads": 3,
+   "repository": "https://github.com/papey/rustars",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the lookup of the repositories",
+   "what": "It stops with the error, before it stars anything.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/cargo/crates.rs",
+     "line": 89,
+     "method": "get_crate",
+     "text": "tasks.push(client.get_crate(key))",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "apfsds-daemon",
+   "version": "0.4.0",
+   "released": "2026-02-05",
+   "requirement": "^0.11",
+   "optional": false,
+   "downloads": 57,
+   "recent_downloads": 2,
+   "repository": null,
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "The code has one call of get_crate(), in an emergency check that the program never starts: only a test makes the monitor.",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/emergency.rs",
+     "line": 122,
+     "method": "get_crate",
+     "text": "match client.get_crate(&self.config.crate_name).await {",
+     "note": "nothing starts this check"
+    }
+   ]
+  },
+  {
+   "crate": "cargo-cratesio",
+   "version": "0.1.0",
+   "released": "2021-04-09",
+   "requirement": "^0.7.0",
+   "optional": false,
+   "downloads": 1687,
+   "recent_downloads": 2,
+   "repository": "https://github.com/AkiaCode/cargo-cratesio",
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses only crates().",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 18,
+     "method": "crates",
+     "text": "let crates = client.crates(ListOptions {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cratesdotio-mcp",
+   "version": "0.1.0",
+   "released": "2026-01-09",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 91,
+   "recent_downloads": 2,
+   "repository": "https://github.com/fedemagnani/crates.io-mcp",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the info, versions and documentation tools",
+   "what": "They return the error. Search and dependencies use other endpoints.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/server/tools/info.rs",
+     "line": 40,
+     "method": "get_crate",
+     "text": "match client.get_crate(&input.name).await {",
+     "note": ""
+    },
+    {
+     "file": "src/server/tools/versions.rs",
+     "line": 33,
+     "method": "get_crate",
+     "text": "match client.get_crate(&input.name).await {",
+     "note": ""
+    },
+    {
+     "file": "src/server/tools/documentation.rs",
+     "line": 33,
+     "method": "get_crate",
+     "text": "match client.get_crate(&input.name).await {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cratest",
+   "version": "0.0.0",
+   "released": "2021-02-25",
+   "requirement": "^0.6",
+   "optional": false,
+   "downloads": 1671,
+   "recent_downloads": 2,
+   "repository": "https://github.com/image-rs/cratest",
+   "kind": "command",
+   "grade": "unaffected",
+   "effect": null,
+   "hit": null,
+   "what": "It uses only crate_reverse_dependencies().",
+   "empty_list_ok": null,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 28,
+     "method": "crate_reverse_dependencies",
+     "text": "for dep in crates.crate_reverse_dependencies(\"image\")?.dependencies {",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "dociium",
+   "version": "1.0.0",
+   "released": "2026-01-31",
+   "requirement": "^0.12",
+   "optional": false,
+   "downloads": 463,
+   "recent_downloads": 2,
+   "repository": "https://github.com/labiium/dociium",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the crate information and the lookup of the latest version",
+   "what": "The tools return the error. A given version, or one in the cache, needs no lookup.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/doc_engine/fetcher.rs",
+     "line": 116,
+     "method": "get_crate",
+     "text": "let response = tokio::time::timeout(Duration::from_secs(15), self.client.get_crate(name))",
+     "note": ""
+    },
+    {
+     "file": "src/doc_engine/fetcher.rs",
+     "line": 280,
+     "method": "get_crate",
+     "text": "let response = tokio::time::timeout(Duration::from_secs(10), self.client.get_crate(name))",
+     "note": ""
+    },
+    {
+     "file": "src/doc_engine/fetcher.rs",
+     "line": 254,
+     "method": "get_crate",
+     "text": "let response = tokio::time::timeout(Duration::from_secs(10), self.client.get_crate(name))",
+     "note": "only a test calls this function"
+    },
+    {
+     "file": "src/doc_engine/fetcher.rs",
+     "line": 300,
+     "method": "get_crate",
+     "text": "match tokio::time::timeout(Duration::from_secs(10), self.client.get_crate(name)).await {",
+     "note": "only tests call this function"
+    }
+   ]
+  },
+  {
+   "crate": "reddit-motion",
+   "version": "0.1.0",
+   "released": "2024-01-31",
+   "requirement": "^0.9.0",
+   "optional": false,
+   "downloads": 1492,
+   "recent_downloads": 2,
+   "repository": "https://github.com/Deaths-Door/reddit-motion-rs",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the weekly update check",
+   "what": "When the check is due, the run that creates the videos stops with the error. The next run does the same, because the check is never marked as done.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/utils.rs",
+     "line": 74,
+     "method": "get_crate",
+     "text": "let mut _crate = client.get_crate(\"reddit-motion\").await?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "ruggle-server",
+   "version": "0.0.1",
+   "released": "2025-10-28",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 125,
+   "recent_downloads": 2,
+   "repository": null,
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "building the index of a crate locally",
+   "what": "This is the last way that it tries. The crate is then logged as failed and is missing from the index.",
+   "empty_list_ok": true,
+   "calls": [
+    {
+     "file": "src/lib.rs",
+     "line": 573,
+     "method": "get_crate",
+     "text": ".get_crate(&metadata.name)",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "scan_crate",
+   "version": "0.1.0-alpha.2",
+   "released": "2025-10-24",
+   "requirement": "=0.11.0",
+   "optional": false,
+   "downloads": 348,
+   "recent_downloads": 2,
+   "repository": "https://github.com/verse-pbc/scan_crate",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "finding the version of a crate",
+   "what": "It stops with the error. An exact version needs no lookup.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/fetchers/crates_io.rs",
+     "line": 73,
+     "method": "get_crate",
+     "text": "let crate_info = match client.get_crate(name) {",
+     "note": ""
+    },
+    {
+     "file": "src/fetchers/crates_io.rs",
+     "line": 138,
+     "method": "get_crate",
+     "text": "let crate_info = match client.get_crate(name) {",
+     "note": ""
+    },
+    {
+     "file": "src/models.rs",
+     "line": 76,
+     "method": "get_crate",
+     "text": "let crate_info = match client.get_crate(name) {",
+     "note": "an older copy of the same code"
+    },
+    {
+     "file": "src/models.rs",
+     "line": 141,
+     "method": "get_crate",
+     "text": "let crate_info = match client.get_crate(name) {",
+     "note": "an older copy of the same code"
+    }
+   ]
+  },
+  {
+   "crate": "unused-pkg",
+   "version": "0.1.0",
+   "released": "2024-05-19",
+   "requirement": "^0.11.0",
+   "optional": false,
+   "downloads": 1397,
+   "recent_downloads": 2,
+   "repository": "https://github.com/johanmontorfano/unused-pkg",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the check of Cargo.toml",
+   "what": "It stops with a panic, because of unwrap().",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/checkers.rs",
+     "line": 45,
+     "method": "get_crate",
+     "text": "let crate_data = client.get_crate(dependency).unwrap();",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "volsungr",
+   "version": "0.3.0",
+   "released": "2026-03-22",
+   "requirement": "^0.8.2",
+   "optional": false,
+   "downloads": 874,
+   "recent_downloads": 2,
+   "repository": "https://github.com/kgilmer/volsungr",
+   "kind": "both",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the lookup of a compatible version",
+   "what": "query_package() returns the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/lib.rs",
+     "line": 172,
+     "method": "get_crate",
+     "text": "let ct = client.get_crate(pkg_name)?;",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "crate": "cargo-latest-version",
+   "version": "0.1.0",
+   "released": "2025-11-13",
+   "requirement": "^0.12.0",
+   "optional": false,
+   "downloads": 53,
+   "recent_downloads": 1,
+   "repository": "https://github.com/Rick-Phoenix/cargo-latest",
+   "kind": "command",
+   "grade": "fails",
+   "effect": "error",
+   "hit": "the whole command",
+   "what": "It stops with the error.",
+   "empty_list_ok": false,
+   "calls": [
+    {
+     "file": "src/main.rs",
+     "line": 98,
+     "method": "get_crate",
+     "text": "let data = client.get_crate(crate_name).map_err(|e| anyhow!(e))?;",
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

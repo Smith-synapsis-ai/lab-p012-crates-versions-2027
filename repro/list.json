@@ -1,0 +1,41 @@
+{
+ "crates": [
+  {
+   "id": "cargo-info",
+   "name": "cargo-info",
+   "updated_at": "2024-09-06T13:31:10.681925Z",
+   "versions": null,
+   "keywords": null,
+   "categories": null,
+   "badges": [],
+   "created_at": "2016-05-10T14:59:38.96578Z",
+   "downloads": 109882,
+   "recent_downloads": 1048,
+   "default_version": "0.7.7",
+   "num_versions": 37,
+   "yanked": false,
+   "max_version": "0.7.7",
+   "newest_version": "0.7.7",
+   "max_stable_version": "0.7.7",
+   "description": "Extends cargo to query crates.io registry for crates details",
+   "homepage": null,
+   "documentation": "https://docs.rs/cargo-info",
+   "repository": "https://gitlab.com/imp/cargo-info.git",
+   "links": {
+    "version_downloads": "/api/v1/crates/cargo-info/downloads",
+    "versions": "/api/v1/crates/cargo-info/versions",
+    "owners": "/api/v1/crates/cargo-info/owners",
+    "owner_team": "/api/v1/crates/cargo-info/owner_team",
+    "owner_user": "/api/v1/crates/cargo-info/owner_user",
+    "reverse_dependencies": "/api/v1/crates/cargo-info/reverse_dependencies"
+   },
+   "exact_match": false,
+   "trustpub_only": false
+  }
+ ],
+ "meta": {
+  "total": 67,
+  "next_page": null,
+  "prev_page": null
+ }
+}
