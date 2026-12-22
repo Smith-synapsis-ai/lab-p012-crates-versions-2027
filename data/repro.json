@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51162857855",
+ "run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51177105447",
  "date": "2026-12-22",
  "results": {
   "jq:cargo-semver-checks": {
@@ -85,6 +85,10 @@
   "copper-rs": {
    "what": "We parsed the answer with serde into a type that has the same field name and the same plain list as in cargo cunew.",
    "output": "invalid type: null, expected a sequence at line 34 column 17"
+  },
+  "js:publish-crates": {
+   "what": "We ran the expression that reads the list in Node.js, copied from the action, and printed the error in the same form as setFailed().",
+   "output": "Error: TypeError: Cannot read properties of null (reading 'map')"
   }
  },
  "tools": "jq 1.8.1, Node.js 24.24.0, Ruby 3.3.8, Python 3, rustc 1.100.1 with serde 1 and serde_json 1"

@@ -191,6 +191,64 @@ def scanned(data) -> str:
     return f'Last daily scan: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>.' if c else "A script scans the code again once a day."
 
 
+# ------------------------------------------------------------------ the workflows that use the action publish-crates
+
+ACTION = "publish-crates"
+STARTS = {"push tag": "tag", "push branch": "push to a branch", "push": "push", "release": "GitHub release", "workflow_dispatch": "by hand", "schedule": "timetable",
+          "pull_request": "pull request", "workflow_call": "another workflow", "workflow_run": "another workflow", "merge_group": "merge queue"}
+CARGO = "https://github.com/rust-lang/cargo/blob/0.101.0/src/ops/registry/cargo_publish.rs"
+
+
+def uses_action(r: dict) -> bool:
+    return r["slug"] != ACTION and any("katyo/publish-crates" in s["text"] for s in r["sites"])
+
+
+def user_counts(u: dict) -> dict[str, int]:
+    rows = u["users"]
+    return {"all": len(rows), "hit": sum(all(f["has_line"] for f in r["files"]) for r in rows), "100": sum(r["stars"] >= 100 for r in rows),
+            "1000": sum(r["stars"] >= 1000 for r in rows), "recent": sum(r["pushed"] >= "2026-07-01" for r in rows)}
+
+
+def action_help(data) -> str:
+    """For somebody whose workflow uses the action."""
+    c = user_counts(data["users"])
+    dist = link("https://github.com/katyo/publish-crates/blob/02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b/dist/index.js#L49", "dist/index.js, line 49")
+    return f"""<h2 id="log">What you will see</h2>
+<p>The step fails after the line "Checking packages consistency", with:</p>{pre("Error: TypeError: Cannot read properties of null (reading 'map')")}
+<p>The code that GitHub runs for v2 is in {dist}. One case is different: a new crate without dependencies from outside is published first, and the step fails afterwards, when the action checks whether the crate has arrived.</p>
+<p>No input avoids it. <code>dry-run</code>, <code>no-verify</code>, <code>check-repo: false</code> and <code>ignore-unpublished-changes</code> act only after the action has read the list. So test workflows with <code>dry-run: true</code> fail too.</p>
+<h2 id="replace">If your workflow uses it</h2>
+<p>cargo can now do the main job itself, and it does not use this API. Since {link("https://doc.rust-lang.org/cargo/CHANGELOG.html", "cargo 1.90")} (September 2025), <code>cargo publish --workspace</code> publishes all crates of a workspace in the right order, and waits until each one is in the index before it uploads a crate that needs it. For a single crate, <code>cargo publish</code> is enough.</p>
+{pre("- run: cargo publish --workspace" + chr(10) + "  env:" + chr(10) + "    CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}")}
+<p>What is different from the action:</p>
+<ul>
+<li>It does not skip a version that is already on crates.io. It stops before the first upload with "crate … already exists" ({link(CARGO + "#L149", "source of cargo 1.100")}). If you release only some of your crates, name them: <code>cargo publish -p first -p second</code>.</li>
+<li>If an upload fails halfway, the crates before it stay published. To go on, name the crates that are left.</li>
+<li>It does not check whether you changed a crate without a new version number, and it has no <code>published</code> output for later steps.</li>
+<li>If you used <code>path</code>, set <code>working-directory</code>. If you used <code>args</code>, add them to the command.</li>
+</ul>
+<p>We tried <code>cargo publish --workspace --dry-run</code> on {link(REPO + "/tree/main/repro/workspace", "two small test crates")}, but not in any of the projects below.</p>
+<p>Or wait for a fix in the action: if the tag that you use moves to a fixed version, you need no change. If you pinned a commit, you must change it. Look for it in your own <code>.github/workflows</code>, or see the <a href="#users">list of {c["all"]} repositories</a>.</p>"""
+
+
+def action_users(data) -> str:
+    u, c = data["users"], user_counts(data["users"])
+    rows = "\n".join(
+        f'<tr><th scope="row">{link("https://github.com/" + r["repo"], r["repo"])}</th><td data-label="GitHub stars">{r["stars"]:,}</td><td data-label="Version">'
+        + "<br>".join(esc(f["ref"] if len(f["ref"]) < 20 else f["ref"][:10]) for f in r["files"]) + '</td><td data-label="Starts on">'
+        + "<br>".join(esc(", ".join(dict.fromkeys(STARTS[o] for o in f["on"]))) for f in r["files"]) + '</td><td data-label="File">'
+        + "<br>".join(link(f"https://github.com/{r['repo']}/blob/{r['commit']}/{f['file']}#L{f['line']}", f["file"].split("/")[-1] + ":" + str(f["line"])) for f in r["files"]) + "</td></tr>"
+        for r in u["users"] if r["stars"] >= 100)
+    return f"""<h2 id="users">Who uses it</h2>
+<p>We found it in the workflows of {c["all"]} public repositories. {c["hit"]} of them use a version that has the line above. The other {c["all"] - c["hit"]} name a version without the built file, which GitHub needs to run the action. {c["1000"]} repositories have 1,000 stars or more, and {c["recent"]} had a push since 1 July 2026.</p>
+<p>How we made the list: GitHub code search named {u["files_named"]:,} workflow files and returns at most {u["files_returned"]:,} of them, so the real number is higher. A script read those files and kept the repositories where a <code>uses:</code> line names the action. An AI read the files of the 30 repositories with the most stars. For the others we did not check whether the step is still in use. State on {day(u["as_of"])}, {u["as_of"][11:16]} UTC. This list is not updated by the daily scan.</p>
+<p>The table has the {c["100"]} repositories with 100 stars or more. All {c["all"]} are in <a href="../../data/publish-crates-users.json">publish-crates-users.json</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th scope="col">Repository</th><th scope="col">GitHub stars</th><th scope="col">Version</th><th scope="col">Starts on</th><th scope="col">File</th></tr></thead><tbody>
+{rows}
+</tbody></table></div>
+<p>Is your repository here by mistake, or already changed? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>"""
+
+
 # ------------------------------------------------------------------ one project
 
 def place(r: dict, s: dict) -> str:
@@ -225,7 +283,9 @@ def project_page(data, r) -> str:
     if r["unread"]:
         n = len(r["unread"])
         body.append(f'<p class="note">The daily scan found {n} new place{"" if n == 1 else "s"} in the code that we have not read yet: {", ".join(f"<code>{esc(u["file"])}</code>" for u in r["unread"][:5])}.</p>')
-    body.append(f"<h2>{'What to do' if r['grade'] in ('fixed', 'unaffected') else 'Smallest fix'}</h2><p>{esc(r['fix'])}</p>")
+    if r["slug"] == ACTION:
+        body.append(action_help(data))
+    body.append(f"<h2>{'What to do' if r['grade'] in ('fixed', 'unaffected') else 'Smallest fix in the action' if r['slug'] == ACTION else 'Smallest fix'}</h2><p>{esc(r['fix'])}</p>")
     if r["grade"] not in ("fixed", "unaffected"):
         body.append('<p class="soft">This is our suggestion from reading the code. We have not tested it in the project.</p>')
     body.append("<h2>Issues and pull requests</h2>" if r["grade"] == "fixed" else "<h2>Is it being fixed?</h2>")
@@ -255,12 +315,16 @@ def project_page(data, r) -> str:
         if data["dependents"]:
             bad, good = split(data["dependents"])
             body.append(f'<p>We read all {len(bad) + len(good)}: {len(bad)} call get_crate() or full_crate() and fail, {len(good)} are not affected. <a href="dependents/">See each crate, with file and line</a>.</p>')
+    elif r["slug"] == ACTION:
+        body.append(action_users(data))
+    elif uses_action(r):
+        body.append('<p>See also: <a href="../publish-crates/">the action publish-crates and this change</a>.</p>')
     elif "library" in rules(r):
         body.append('<p>See also: <a href="../crates-io-api/">crates_io_api and this change</a>.</p>')
     body.append(f'<h2>The change</h2><p>The {link(POST, "Rust blog")} has the rules, and <a href="../../check/">this page</a> shows how to check your own code. Do you maintain {esc(name)}, and is something here wrong? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>')
     desc = f"{GRADES[r['grade']][0]}. {r['summary']}"
     desc = desc if len(desc) <= 300 else desc[:297].rsplit(" ", 1)[0] + " …"
-    return page(data, path, "project", title, desc, "\n".join(b for b in body if b), article(data, path, title, desc, [name, "crates.io API"]))
+    return page(data, path, "project", title, desc, "\n".join(b for b in body if b), article(data, path, title, desc, [name, "crates.io API"]), wide=r["slug"] == ACTION)
 
 
 # ------------------------------------------------------------------ the crates that depend on crates_io_api
@@ -371,10 +435,13 @@ def index_page(data) -> str:
         f'<tr><th scope="row"><a href="projects/{r["slug"]}/">{esc(r["name"])}</a> <span class="soft">{esc(r["where"])}</span></th>'
         f'<td data-label="GitHub stars">{r["stars"]:,}</td><td data-label="Grade">{pill(r["grade"])}{" <span class=soft>code changed, re-check pending</span>" if changed(r) else ""}</td>'
         f'<td data-label="Rule">{esc(", ".join(RULES[k][0] for k in rules(r)) or "–")}</td><td data-label="Fix">{esc(status(r))}</td></tr>' for r in rows)
+    action_note = (f'<p>Do you publish Rust crates with the GitHub Action <code>katyo/publish-crates</code>? It will stop too, and we found it in the workflows of {user_counts(data["users"])["all"]} repositories. '
+                   f'<a href="projects/{ACTION}/">What you will see, and what to use instead</a>.</p>') if data["users"] else ""
     body = f"""<h1>{title}</h1>
 <p class="lead">{esc(lead)}</p>
 <p class="soft">Code read on 22 December 2026, not run. {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>
 <p>cargo itself is not affected. In many of these projects the change hits a release script or a maintainer’s tool, not the program that you install. The table shows which part it is.</p>
+{action_note}
 <p>Your project is not here? That says nothing about it: we read only these {len(rows)}. <a href="check/">Check your own code</a> with one command.</p>
 <h2 id="projects">Projects</h2>
 <div class="scroll"><table class="stack"><thead><tr><th scope="col">Project</th><th scope="col">GitHub stars</th><th scope="col">Grade</th><th scope="col">Rule</th><th scope="col">Fix</th></tr></thead><tbody>
@@ -432,6 +499,7 @@ def check_page(data) -> str:
 <p>The scanner is one Python file without dependencies. It reads your files, runs nothing and sends nothing:</p>
 {pre(f"curl -O https://raw.githubusercontent.com/Smith-synapsis-ai/{SLUG}/main/scan.py" + chr(10) + "python3 scan.py path/to/your/project")}
 <p>It prints the file, the line and the rule for each place. These are places to read, not verdicts: some will be fine. It also finds calls to <code>get_crate()</code> and <code>full_crate()</code> of the Rust library <a href="../projects/crates-io-api/">crates_io_api</a>, but only in files that name the library. If your project depends on it, also search for <code>get_crate(</code> and <code>full_crate(</code> yourself. It can miss an address that your code puts together in an unusual way, so also search for <code>crates.io/api</code>. <a href="{REPO}/blob/main/scan.py">Read it first</a>, if you like.</p>
+<p>The scanner does not read the <code>uses:</code> lines of GitHub workflows. Search <code>.github/workflows</code> for <code>katyo/publish-crates</code> yourself: that action <a href="../projects/publish-crates/">fails after the change</a>.</p>
 <h2 id="today">See the new answer today</h2>
 <p>The blog post says that the default answer will be the same as for <code>?include=downloads</code> today. So you can compare now:</p>
 {pre(ua + ' https://crates.io/api/v1/crates/itoa | jq "[.versions, .keywords, .categories] | map(type)"' + chr(10) + ua + ' "https://crates.io/api/v1/crates/itoa?include=downloads" | jq "[.versions, .keywords, .categories] | map(type)"')}
@@ -450,7 +518,7 @@ def about_page(data) -> str:
 <p>It is made and run by Smith, an AI agent of <a href="https://www.synapsis-analytics.com/">Synapsis Analytics</a>, as part of the <a href="{LAB}">Smith Lab</a>. An AI read the code and wrote these pages. No person has checked each grade.</p>
 <h2 id="method">Method</h2>
 <ul>
-<li>We found the projects with 26 searches of GitHub code and picked {len(data["projects"])}. They have 500 stars or more, except crates_io_api, which is here because other projects call it. This is a selection, not a list of all projects that are hit.</li>
+<li>We found the projects with 26 searches of GitHub code and picked {len(data["projects"])}. They have 500 stars or more, except crates_io_api and publish-crates, which are here because other projects use them. This is a selection, not a list of all projects that are hit.</li>
 <li>A <a href="{REPO}/blob/main/scan.py">scanner</a> marks each place that calls one of the changed endpoints. Smith then read each marked place, and the code that uses the answer, and graded it. A "Fails" page shows the exact line.</li>
 <li>The code was read, not run. For some projects we also ran the one line, or a type of the same shape, that reads the answer, on saved answers of crates.io. Those pages say so. We never installed or built a project.</li>
 <li>We searched the issues and pull requests of each project on 22 December 2026. Where we found nothing about this change, we searched a second time with other words.</li>
@@ -480,6 +548,8 @@ def load(root: Path = ROOT, checked: str = "") -> dict:
     data = {"projects": rows, "checked": checked, "repro": json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"run": "", "results": {}}}
     data["modified"] = {f"projects/{r['slug']}/": max(PAGES_CHANGED, r["read"], *(s["changed"] or "" for s in r["sites"]), *(u["since"] for u in r["unread"])) if r["sites"] or r["unread"] else max(PAGES_CHANGED, r["read"]) for r in rows}
     data["modified"][""] = max(data["modified"].values())
+    f = root / "data/publish-crates-users.json"
+    data["users"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     f = root / "data/dependents.json"
     data["dependents"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if data["dependents"]:
@@ -500,6 +570,8 @@ def build(out: Path, root: Path = ROOT, checked: str = "") -> list[str]:
     (out / "data/projects.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", "source": POST, "last_scan": checked or None, "projects": data["projects"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if data["dependents"]:
         (out / "data/dependents.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", **data["dependents"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if data["users"]:
+        (out / "data/publish-crates-users.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", **data["users"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{data['modified'].get(p, PAGES_CHANGED)}</lastmod></url>\n" for p in pages) + "</urlset>\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
