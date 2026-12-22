@@ -7,7 +7,7 @@
  "grade": "incomplete",
  "grade_reason": "",
  "where": "release workflow",
- "summary": "This hits the workflow that publishes the crates, not the node. Before it publishes, it looks in the unpaged list for the version of near-primitives, and will see 10 versions. For a new release that is enough. If somebody runs it again for an older release, the check does not find the version and the workflow goes on to cargo publish. On 22 December 2026 the 10 highest versions went down to 0.38.0-rc.5, and 88 exist.",
+ "summary": "This hits the workflow that publishes the crates, not the node. Before it publishes, it looks in the unpaged list for the version of near-primitives, and will see 10 versions. For a new release that is enough. If somebody runs it again for an older release, the check does not find the version and the workflow goes on to cargo publish, which crates.io refuses because the version exists. On 22 December 2026 the 10 highest versions went down to 0.38.0-rc.5, and 88 exist.",
  "fix": "Ask for https://crates.io/api/v1/crates/$PACKAGE_NAME/$VERSION instead: 404 means that this version is not published. That endpoint does not change.",
  "status": "no-issue-found",
  "fixed": null,

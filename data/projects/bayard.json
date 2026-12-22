@@ -6,8 +6,8 @@
  "read": "2026-12-22",
  "grade": "fails",
  "grade_reason": "",
- "where": "release workflow",
- "summary": "This hits the release workflow, not the server. Before it publishes, the workflow lists the versions on crates.io. On null, jq stops with \"Cannot iterate over null\" and exit code 5, so the step fails before it publishes the crate. The Docker job that needs it does not run. The project looks inactive: the last commit is from 11 October 2022, and the repository is not archived.",
+ "where": "make publish, release workflow",
+ "summary": "This hits the release tools, not the server. make publish asks crates.io whether the version is already there. On null, jq stops with \"Cannot iterate over null\", the answer is empty, and make publish runs cargo publish also for a version that exists, which crates.io refuses. The release workflow has the same line, and there the error ends the step before it publishes the crate. But that workflow should stop earlier today: its build job uses actions/upload-artifact@v2, and GitHub announced that workflows with this version fail after 30 June 2024. The project looks inactive: the last commit is from 11 October 2022, and the repository is not archived.",
  "fix": "In both files, change the address to https://crates.io/api/v1/crates/bayard/versions?per_page=100. The jq filter can stay.",
  "status": "no-issue-found",
  "fixed": null,
@@ -16,12 +16,28 @@
  "repro": "jq:bayard",
  "sites": [
   {
+   "file": "Makefile",
+   "line": 22,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "ifeq ($(shell curl -s -XGET https://crates.io/api/v1/crates/bayard | jq -r '.versions[].num' | grep $(BAYARD_VERSION)),)",
+   "note": "jq prints its error, but the pipe ends in grep, so make goes on with an empty answer. \"Is this version already there?\" then says no, and make publish tries to publish it again.",
+   "evidence": [
+    {
+     "file": "Makefile",
+     "line": 23,
+     "text": "(cd bayard && cargo package --no-verify && cargo publish --no-verify)"
+    }
+   ],
+   "changed": null
+  },
+  {
    "file": ".github/workflows/release.yml",
    "line": 156,
    "rule": "null-fields",
    "grade": "fails",
    "text": "BAYARD_VERSIONS=$(curl -s -XGET https://crates.io/api/v1/crates/bayard | jq -r '.versions[].num')",
-   "note": "The same line reads .versions[]. GitHub runs the step with bash -e, so the error ends it.",
+   "note": "The same line reads .versions[]. GitHub runs the step with bash -e, so the error ends it. Today the workflow should not get this far, because the build job uses a version of upload-artifact that GitHub no longer accepts.",
    "evidence": [
     {
      "file": ".github/workflows/release.yml",
@@ -32,22 +48,11 @@
      "file": ".github/workflows/release.yml",
      "line": 171,
      "text": "needs: [publish-crates]"
-    }
-   ],
-   "changed": null
-  },
-  {
-   "file": "Makefile",
-   "line": 22,
-   "rule": "null-fields",
-   "grade": "incomplete",
-   "text": "ifeq ($(shell curl -s -XGET https://crates.io/api/v1/crates/bayard | jq -r '.versions[].num' | grep $(BAYARD_VERSION)),)",
-   "note": "Here the pipe ends in grep. Without a list, \"is this version already there?\" says no, and make publish tries to publish it again.",
-   "evidence": [
+    },
     {
-     "file": "Makefile",
-     "line": 23,
-     "text": "(cd bayard && cargo package --no-verify && cargo publish --no-verify)"
+     "file": ".github/workflows/release.yml",
+     "line": 75,
+     "text": "uses: actions/upload-artifact@v2"
     }
    ],
    "changed": null

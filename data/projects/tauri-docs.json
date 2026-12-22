@@ -7,7 +7,7 @@
  "grade": "incomplete",
  "grade_reason": "",
  "where": "release dates on the site",
- "summary": "This hits the release pages of the documentation. A daily workflow collects the date of each version. The code takes null as an empty list, so the workflow will propose data without the crates.io dates, and its check for fetch errors finds nothing. Release pages of packages that are not on npm, such as tauri, wry and tao, would lose their dates. The other packages take the date from npm. A person still reviews the pull request of the workflow before the data goes in.",
+ "summary": "This hits the release pages of the documentation. A daily workflow collects the date of each version. The code takes null as an empty list, so the workflow will propose data without the crates.io dates, and its check for fetch errors finds nothing. Release pages of packages that are not on npm, such as tauri, wry and tao, would lose their dates. The other packages take the date from npm, but 74 older versions of 25 plugins are on crates.io only and would lose theirs too. A person still reviews the pull request of the workflow before the data goes in.",
  "fix": "Keep the first request for id and name, and read the versions from /crates/{name}/versions?per_page=100. Follow meta.next_page until it is null, because tauri has 239 versions.",
  "status": "no-issue-found",
  "fixed": null,
