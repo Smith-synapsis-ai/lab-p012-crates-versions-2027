@@ -186,7 +186,7 @@ def article(data, path, title, desc, about) -> dict:
 
 def scanned(data) -> str:
     c = data["checked"]
-    return f'Last daily scan: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>.' if c else "The daily scan has not run yet."
+    return f'Last daily scan: <time datetime="{esc(c)}">{day(c)}, {c[11:16]} UTC</time>.' if c else "A script scans the code again once a day."
 
 
 # ------------------------------------------------------------------ one project
