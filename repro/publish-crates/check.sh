@@ -9,8 +9,10 @@ echo "The action step ended with: $outcome (expected: $want). published = $publi
 echo; echo "Requests that reached the stand-in server (curl's are our own):"
 jq -c '[.method, .path, .status, .user_agent]' "$REQUEST_LOG"
 grep -v '"user_agent": "curl/' "$REQUEST_LOG" > "$RUNNER_TEMP/action-requests.jsonl"
-echo "User-Agent of the action: $(jq -r .user_agent "$RUNNER_TEMP/action-requests.jsonl" | sort -u)"
-test "$(jq -r .user_agent "$RUNNER_TEMP/action-requests.jsonl" | sort -u)" = publish-crates
+agent=$(jq -r .user_agent "$RUNNER_TEMP/action-requests.jsonl" | sort -u)
+echo "User-Agent of the action: $agent"
+# exactly "publish-crates" in v1 and v2; the StepSecurity copy adds an id of the run after it
+[[ "$agent" =~ ^publish-crates(\ actions_orchestration_id/[^[:space:]]+)?$ ]]
 
 # A later step cannot read the log of the action step, so run the same dist/index.js once more and keep its text.
 # No GitHub token here: check-repo is false, which filters the error about the commit date.
@@ -39,6 +41,7 @@ else
   # base 0.1.0 is on the stand-in and is skipped; of app only 0.1.0, so 0.2.0 is the one it would publish
   grep -q "Skipping exec 'cargo publish' in 'repro/publish-crates/workspace/app'" "$RUNNER_TEMP/again.txt"
   if grep "Skipping exec 'cargo publish' in 'repro/publish-crates/workspace/base'" "$RUNNER_TEMP/again.txt"; then exit 1; fi
-  test "$(jq -c '[.[].name]' <<< "$published")" = '["lab-p012-demo-app"]'
+  # v1 has no output `published`
+  if [ -n "$published" ]; then test "$(jq -c '[.[].name]' <<< "$published")" = '["lab-p012-demo-app"]'; fi
 fi
 echo "As expected."
