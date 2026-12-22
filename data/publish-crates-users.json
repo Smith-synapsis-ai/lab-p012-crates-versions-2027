@@ -5,7 +5,7 @@
  "files_named": 1210,
  "files_returned": 1000,
  "without_uses_line": 21,
- "how": "GitHub code search, which returns at most 1,000 results. A script read the returned files at the default branch and kept the repositories with a uses: line that is not a comment. Smith read the files of the 30 repositories with the most stars.",
+ "how": "GitHub code search, which returns at most 1,000 results. A script read the returned files at the default branch and kept the repositories with a uses: line that is not a comment. Smith read the steps that use the action in the 30 repositories with the most stars.",
  "users": [
   {"repo": "tree-sitter/tree-sitter", "stars": 27829, "pushed": "2026-12-22", "commit": "5d7262f1ac64dd61f7c3f5f4306412d5ae0fffbc", "files": [{"file": ".github/workflows/crate_versions.yml", "line": 20, "ref": "v2", "on": ["pull_request", "workflow_dispatch"], "has_line": true}, {"file": ".github/workflows/release.yml", "line": 140, "ref": "v2", "on": ["schedule", "workflow_dispatch", "push tag"], "has_line": true}]},
   {"repo": "Wilfred/difftastic", "stars": 26426, "pushed": "2026-12-22", "commit": "b1c45a0af5a2995accce68c9b70a68aceef7cb06", "files": [{"file": ".github/workflows/release.yml", "line": 80, "ref": "02cc2f1ad653fb25c7d1ff9eb590a8a50d06186b", "on": ["push tag"], "has_line": true}]},

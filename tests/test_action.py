@@ -37,6 +37,7 @@ def test_page_counts_match_the_data(site):
     assert table.count('<th scope="row">') == c["100"] == sum(r["stars"] >= 100 for r in ROWS)
     assert f"workflows of {len(ROWS)} public repositories. {c['hit']} of them use a version" in table
     assert f"{c['1000']} repositories have 1,000 stars or more, and {c['recent']} had a push" in table
+    assert "read the steps that use the action in the 30" in table and "read the files of the 30" not in table
     assert "so the real number is higher" in table and "not updated by the daily scan" in table and "22 December 2026, 21:38 UTC" in table
     assert f"workflows of {len(ROWS)} repositories" in (site / "index.html").read_text()
     assert len(json.loads((site / "data/publish-crates-users.json").read_text())["users"]) == len(ROWS)
