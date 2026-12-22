@@ -1,0 +1,68 @@
+{
+ "repo": "project-oak/oak",
+ "name": "Oak",
+ "stars": 1521,
+ "commit": "6d05ffbabf3130077139f4576fe1a52253c8e3af",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "dependency report",
+ "summary": "This hits a report for developers about old dependencies, not Oak itself. It exists twice. The Python script stops with an error, because data.get(\"versions\", []) gives None when the value is null. The Rust tool behind \"just crates versions\" gives no error: it takes null as an empty list, so its report shows no available update for any crate that it asks about. With --update it also saves these empty lists in its cache.",
+ "fix": "In both, ask for https://crates.io/api/v1/crates/{name}/versions?per_page=100 and follow meta.next_page until it is null. The list has the same num, yanked and created_at.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "py:get-default",
+ "sites": [
+  {
+   "file": "scripts/analyze_crate_versions.py",
+   "line": 190,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "url = f\"https://crates.io/api/v1/crates/{crate_name}\"",
+   "note": "The default [] is used only when the field is missing. Null is not missing, so the loop runs over None.",
+   "evidence": [
+    {
+     "file": "scripts/analyze_crate_versions.py",
+     "line": 199,
+     "text": "for v in data.get(\"versions\", [])"
+    },
+    {
+     "file": "scripts/analyze_crate_versions.py",
+     "line": 606,
+     "text": "print(f\"Error during data collection: {e}\")"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "tools/analyze_crate_versions/crates_io.rs",
+   "line": 27,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "let url = format!(\"https://crates.io/api/v1/crates/{}\", crate_name);",
+   "note": "Null becomes an empty list, without a message.",
+   "evidence": [
+    {
+     "file": "tools/analyze_crate_versions/crates_io.rs",
+     "line": 38,
+     "text": ".and_then(|v| v.as_array())"
+    },
+    {
+     "file": "tools/analyze_crate_versions/crates_io.rs",
+     "line": 50,
+     "text": ".unwrap_or_default();"
+    },
+    {
+     "file": "tools/analyze_crate_versions/main.rs",
+     "line": 212,
+     "text": "save_cache(&versions_path, &all_versions_cache)?;"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

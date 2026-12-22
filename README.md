@@ -23,7 +23,7 @@ It prints the file, the line and the rule. These are places to read, not verdict
 The grades come from reading the code, not from running it. Many places are release scripts, not the program that you install.
 
 <!-- table -->
-30 projects read. If nothing changes: 19 fail, 7 incomplete, 2 not affected, 2 fixed.
+46 projects read. If nothing changes: 28 fail, 13 incomplete, 3 not affected, 2 fixed.
 
 | Project | Grade | Rule | What is hit |
 |---|---|---|---|
@@ -32,27 +32,43 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Shields.io](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/shields/) | Fails | 400 Bad Request | crates.io badges |
 | [Flagsmith](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/flagsmith/) | Fails | Lists are null | docs build |
 | [Spin](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/spin/) | Fails | Lists are null | release script |
+| [Rust web framework comparison](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/rust-web-framework-comparison/) | Fails | Through a library | script that writes the README |
 | [pest](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pest/) | Fails | Lists are null | release script |
 | [Verus](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/verus/) | Fails | Through a library | release tool |
 | [Trunk](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/trunk/) | Fails | Lists are null | update check |
+| [llm-agents.nix](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/llm-agents-nix/) | Fails | Lists are null | crate updater, not in use yet |
 | [gptcommit](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/gptcommit/) | Fails | Lists are null | release script |
 | [cargo-crev](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-crev/) | Fails | Through a library | download counts |
+| [PocketJS](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pocketjs/) | Fails | Lists are null | release script |
+| [Bayard](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/bayard/) | Fails | Lists are null | release workflow |
 | [cargo-semver-checks](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-semver-checks/) | Fails | Lists are null | release script |
+| [Copper](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/copper-rs/) | Fails | Lists are null | project generator |
+| [Oak](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oak/) | Fails | Lists are null | dependency report |
 | [nix-init](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/nix-init/) | Fails | Lists are null | crates.io packages |
 | [Tombi](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tombi/) | Fails | Lists are null, Only 10 versions | Cargo.toml suggestions |
 | [Libraries.io](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/libraries-io/) | Fails | Lists are null | Cargo importer |
 | [cargo-vet](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-vet/) | Fails | Lists are null | publisher lookup |
 | [Google Cloud Rust](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/google-cloud-rust/) | Fails | Through a library | CI helper |
+| [MicroClaw](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/microclaw/) | Fails | Lists are null | API check in CI |
 | [todo-or-die](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/todo-or-die/) | Fails | Lists are null | crates_io! macro |
 | [install-action](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/install-action/) | Fails | Lists are null | maintainer tool |
+| [Are we learning yet?](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/are-we-learning-yet/) | Fails | Through a library | build of the site |
+| [Hermes](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hermes/) | Fails | Lists are null | release script |
 | [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Lists are null | library |
 | [Tauri](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri/) | Incomplete | Only 10 versions | schema server |
+| [oh-my-pi](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oh-my-pi/) | Incomplete | Lists are null | reading crates.io pages |
+| [OpenCLI](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/opencli/) | Incomplete | Lists are null | crates.io command |
+| [Fig autocomplete](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/autocomplete/) | Incomplete | Only 10 versions | cargo suggestions |
 | [Hurl](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hurl/) | Incomplete | Lists are null | maintainer script |
 | [Wasmtime](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/wasmtime/) | Incomplete | Only 10 versions | release tool |
 | [GSD Core](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/gsd-core/) | Incomplete | Lists are null | package check |
+| [RAPTOR](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/raptor/) | Incomplete | Lists are null | checks of Cargo dependencies |
+| [nearcore](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/nearcore/) | Incomplete | Only 10 versions | release workflow |
 | [aqua](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/aqua/) | Incomplete | Only 10 versions | version list of cargo packages |
 | [time](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/time/) | Incomplete | Lists are null | release workflow |
+| [Tauri documentation](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri-docs/) | Incomplete | Lists are null | release dates on the site |
 | [nix-update](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/nix-update/) | Incomplete | Only 10 versions | version search |
+| [Fluvio](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/fluvio/) | Not affected | – | version check in CI |
 | [cargo-binstall](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-binstall/) | Not affected | Lists are null | a library function only |
 | [rust-bitcoin](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/rust-bitcoin/) | Not affected | – | CI workflow |
 | [Kellnr](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/kellnr/) | Fixed | – | sync with crates.io |

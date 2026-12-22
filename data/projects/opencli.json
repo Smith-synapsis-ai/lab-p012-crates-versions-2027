@@ -1,0 +1,62 @@
+{
+ "repo": "jackwener/OpenCLI",
+ "name": "OpenCLI",
+ "stars": 33726,
+ "commit": "b5f7624f6fe6b77e13ea64216cb700a00c59b48d",
+ "read": "2026-12-22",
+ "grade": "incomplete",
+ "grade_reason": "",
+ "where": "crates.io command",
+ "summary": "The command \"opencli crates crate <name>\" takes null as an empty list. Its columns license, keywords and categories will be empty, without an error message. The other columns stay, also the number of versions. The command \"opencli crates search\" uses another endpoint and is not hit.",
+ "fix": "Add ?include=keywords,categories,downloads to the request, and take the licence from https://crates.io/api/v1/crates/{name}/{version}.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "",
+ "sites": [
+  {
+   "file": "clis/crates/crate.js",
+   "line": 28,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "const body = await cratesFetch(`${CRATES_BASE}/api/v1/crates/${encodeURIComponent(name)}`, `crates crate ${name}`);",
+   "note": "Array.isArray(null) is false, so the three lists become empty.",
+   "evidence": [
+    {
+     "file": "clis/crates/crate.js",
+     "line": 33,
+     "text": "const versions = Array.isArray(body.versions) ? body.versions : [];"
+    },
+    {
+     "file": "clis/crates/crate.js",
+     "line": 51,
+     "text": "license: String(latestRow.license ?? ''),"
+    },
+    {
+     "file": "clis/crates/crate.js",
+     "line": 38,
+     "text": "const keywords = Array.isArray(body.keywords)"
+    },
+    {
+     "file": "clis/crates/crate.js",
+     "line": 41,
+     "text": "const categories = Array.isArray(body.categories)"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "clis/crates/crate.js",
+   "line": 3,
+   "rule": "null-fields",
+   "grade": "unaffected",
+   "text": "// Hits `https://crates.io/api/v1/crates/<name>`. Returns the agent-useful",
+   "note": "A comment, not a request.",
+   "evidence": [],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}

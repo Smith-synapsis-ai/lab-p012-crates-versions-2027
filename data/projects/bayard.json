@@ -1,0 +1,58 @@
+{
+ "repo": "mosuka/bayard",
+ "name": "Bayard",
+ "stars": 1871,
+ "commit": "536d74272127c8069f3fc3c6d16ba530b31d65dd",
+ "read": "2026-12-22",
+ "grade": "fails",
+ "grade_reason": "",
+ "where": "release workflow",
+ "summary": "This hits the release workflow, not the server. Before it publishes, the workflow lists the versions on crates.io. On null, jq stops with \"Cannot iterate over null\" and exit code 5, so the step fails before it publishes the crate. The Docker job that needs it does not run. The project looks inactive: the last commit is from 11 October 2022, and the repository is not archived.",
+ "fix": "In both files, change the address to https://crates.io/api/v1/crates/bayard/versions?per_page=100. The jq filter can stay.",
+ "status": "no-issue-found",
+ "fixed": null,
+ "searched": "2026-12-22",
+ "links": [],
+ "repro": "jq:bayard",
+ "sites": [
+  {
+   "file": ".github/workflows/release.yml",
+   "line": 156,
+   "rule": "null-fields",
+   "grade": "fails",
+   "text": "BAYARD_VERSIONS=$(curl -s -XGET https://crates.io/api/v1/crates/bayard | jq -r '.versions[].num')",
+   "note": "The same line reads .versions[]. GitHub runs the step with bash -e, so the error ends it.",
+   "evidence": [
+    {
+     "file": ".github/workflows/release.yml",
+     "line": 161,
+     "text": "cargo publish --no-verify --token ${{ secrets.CRATES_TOKEN }}"
+    },
+    {
+     "file": ".github/workflows/release.yml",
+     "line": 171,
+     "text": "needs: [publish-crates]"
+    }
+   ],
+   "changed": null
+  },
+  {
+   "file": "Makefile",
+   "line": 22,
+   "rule": "null-fields",
+   "grade": "incomplete",
+   "text": "ifeq ($(shell curl -s -XGET https://crates.io/api/v1/crates/bayard | jq -r '.versions[].num' | grep $(BAYARD_VERSION)),)",
+   "note": "Here the pipe ends in grep. Without a list, \"is this version already there?\" says no, and make publish tries to publish it again.",
+   "evidence": [
+    {
+     "file": "Makefile",
+     "line": 23,
+     "text": "(cd bayard && cargo package --no-verify && cargo publish --no-verify)"
+    }
+   ],
+   "changed": null
+  }
+ ],
+ "proof": [],
+ "unread": []
+}
