@@ -1,0 +1,11 @@
+[package]
+name = "lab-p012-demo-app"
+version = "0.2.0"
+edition = "2021"
+description = "Test crate of lab-p012, never uploaded"
+license = "MIT"
+
+[dependencies]
+lab-p012-demo-base = { version = "0.1.0", path = "../base" }
+# 1.0.100 is not among the 100 highest versions of serde: a reader that stops at the first page does not find it.
+serde = "=1.0.100"
