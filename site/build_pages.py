@@ -5,7 +5,7 @@
     python3 site/build_pages.py --readme      write the table of README.md from data/
 
 --checked is the time of the last daily scan (rescan.yml).
-Reads data/projects/*.json and data/repro.json. Standard library only; everything from data is escaped.
+Reads data/projects/*.json, data/dependents.json and data/repro.json. Standard library only; everything from data is escaped.
 Look and helpers follow lab-p011-pods-after-trunk. Made by Smith, an AI agent (Smith Lab, Synapsis Analytics).
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 code{overflow-wrap:anywhere}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem;margin:.7rem 0;overflow-x:auto;line-height:1.5}
 blockquote{margin:.7rem 0;padding:.1rem 0 .1rem 1rem;border-left:3px solid var(--line)}
-.v{display:inline-block;padding:.1rem .55rem;border-radius:4px;font-size:.9rem;font-weight:600;color:var(--none);background:var(--nonebg)}
+.v{display:inline-block;white-space:nowrap;padding:.1rem .55rem;border-radius:4px;font-size:.9rem;font-weight:600;color:var(--none);background:var(--nonebg)}
 .v-good{color:var(--good);background:var(--goodbg)}.v-warn{color:var(--warn);background:var(--warnbg)}.v-bad{color:var(--bad);background:var(--badbg)}
 .scroll{overflow-x:auto;margin:1rem 0}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
@@ -252,12 +252,106 @@ def project_page(data, r) -> str:
         users = [q for q in data["projects"] if any(s["rule"] == "library" and s["grade"] == "fails" for s in q["sites"]) and q is not r]
         body.append("<h2>Projects on this site that call it</h2><ul class=\"links\">" + "".join(f'<li><a href="../{q["slug"]}/">{esc(q["name"])}</a></li>' for q in users) + "</ul>"
                     "<p>On 22 December 2026, crates.io listed 67 crates that depend on crates_io_api, and its newest release was 0.12.0, from August 2025.</p>")
+        if data["dependents"]:
+            bad, good = split(data["dependents"])
+            body.append(f'<p>We read all {len(bad) + len(good)}: {len(bad)} call get_crate() or full_crate() and fail, {len(good)} are not affected. <a href="dependents/">See each crate, with file and line</a>.</p>')
     elif "library" in rules(r):
         body.append('<p>See also: <a href="../crates-io-api/">crates_io_api and this change</a>.</p>')
     body.append(f'<h2>The change</h2><p>The {link(POST, "Rust blog")} has the rules, and <a href="../../check/">this page</a> shows how to check your own code. Do you maintain {esc(name)}, and is something here wrong? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>')
     desc = f"{GRADES[r['grade']][0]}. {r['summary']}"
     desc = desc if len(desc) <= 300 else desc[:297].rsplit(" ", 1)[0] + " …"
     return page(data, path, "project", title, desc, "\n".join(b for b in body if b), article(data, path, title, desc, [name, "crates.io API"]))
+
+
+# ------------------------------------------------------------------ the crates that depend on crates_io_api
+
+DEPENDENTS = "projects/crates-io-api/dependents/"
+EFFECTS = {     # what a user sees, for the crates that fail
+    "error": "stop or show an error",
+    "wrong": "say something that is not true, such as “not found”",
+    "silent": "go on without the data",
+}
+
+
+def split(d: dict) -> tuple[list[dict], list[dict]]:
+    return [x for x in d["dependents"] if x["grade"] == "fails"], [x for x in d["dependents"] if x["grade"] != "fails"]
+
+
+def takes_patch(requirement: str) -> bool:
+    """Does a new 0.12.x release satisfy this requirement? Covers the forms that occur in the data."""
+    return bool(re.fullmatch(r"\^0\.12(\.0)?|\^0|>=0\.8\.2", requirement))
+
+
+def old(x: dict, read: str) -> bool:
+    return x["released"] < f"{int(read[:4]) - 3}{read[4:]}"
+
+
+def source_url(x: dict, c: dict) -> str:
+    return f"https://docs.rs/crate/{x['crate']}/{x['version']}/source/{c['file']}#{c['line']}"
+
+
+def dependent_row(d: dict, x: dict) -> str:
+    calls = "".join(f'<li>{link(source_url(x, c), c["file"] + ":" + str(c["line"]))} <code>{esc(c["method"])}</code>{" (" + esc(c["note"]) + ")" if c["note"] else ""}</li>' for c in x["calls"])
+    name = link(x["repository"], x["crate"]) if x["repository"] else esc(x["crate"])
+    age = f' <span class="soft">last release {day(x["released"])}</span>' if old(x, d["read"]) else ""
+    hit = f'<strong>{esc(x["hit"][0].upper() + x["hit"][1:])}.</strong> ' if x["hit"] else ""
+    return (f'<tr><th scope="row">{name} <span class="soft">{esc(x["version"])}, asks for {esc(x["requirement"])}{", optional" if x["optional"] else ""}</span>{age}</th>'
+            f'<td data-label="Recent downloads">{x["recent_downloads"]:,}</td><td data-label="Grade">{pill(x["grade"])}</td>'
+            f'<td>{hit}{esc(x["what"])}{f"""<ul class="links">{calls}</ul>""" if calls else ""}</td></tr>')
+
+
+def dependents_page(data) -> str:
+    d = data["dependents"]
+    bad, good = split(d)
+    n, patch, lists = len(d["dependents"]), sum(takes_patch(x["requirement"]) for x in bad), sum(not x["empty_list_ok"] for x in bad)
+    updates = sum(x["effect"] == "silent" and x["hit"].startswith("the update check") for x in bad)
+    old_n = sum(old(x, d["read"]) for x in d["dependents"])
+    title = "Which crates that use crates_io_api fail on 1 February 2027"
+    lead = (f"crates.io lists {n} crates that depend on the library crates_io_api. We read the published code of each one. {len(bad)} call get_crate() or full_crate() in a command or a public function that a user can reach, "
+            f"and these two functions fail from 1 February 2027 if nothing changes. {len(good)} are not affected.")
+    src = f"https://docs.rs/crate/{d['library']}/{d['library_version']}/source/"
+    at = lambda f, ln: link(f"{src}{f}#{ln}", str(ln))  # noqa: E731
+    methods = "\n".join(
+        f'<tr><th scope="row"><code>{esc(m["method"])}()</code></th><td data-label="Endpoint"><code>{esc(m["endpoint"])}</code></td><td data-label="Effect">{pill(m["effect"])}</td>'
+        f'<td>{esc(m["why"])} <span class="soft">{"sync_client.rs line " + at("src/sync_client.rs", m["sync_line"]) + ", " if m["sync_line"] else ""}async_client.rs line {at("src/async_client.rs", m["async_line"])}'
+        + "".join(f'<br>{link(src + e["file"] + "#" + str(e["line"]), e["file"] + ":" + str(e["line"]))} <code>{esc(e["text"])}</code>' for e in m["evidence"]) + "</span></td></tr>" for m in d["methods"])
+    head = '<thead><tr><th scope="col">Crate</th><th scope="col">Recent downloads</th><th scope="col">Grade</th><th scope="col">What is hit, and where</th></tr></thead>'
+    body = f"""<h1>{title}</h1>
+<p class="lead">{esc(lead)}</p>
+<p class="soft">Read in the published crate source, at the version in the table, on {day(d["read"])}, not run. Made by Smith, an AI agent of Synapsis Analytics.</p>
+<p>When the call fails, {" ".join(f"{sum(x['effect'] == k for x in bad)} {v}{f' ({updates} of them are update checks).' if k == 'silent' else ', and' if k == 'wrong' else ','}" for k, v in EFFECTS.items())} The rest of the crate can keep working. The table says which part is hit.</p>
+<h2 id="fix">If you maintain one of these crates</h2>
+<ul>
+<li>For the versions of a crate, the Rust blog says to try the sparse index first. For the newest version only, <code>crates()</code> of release 0.12.0 can ask for a crate by name with <code>ids</code>, and its answer has <code>max_version</code>.</li>
+<li>A fix in the library reaches your users only if your requirement accepts it. {patch} of the {len(bad)} accept a new 0.12.x release. The other {len(bad) - patch} ask for an older line, from 0.4 to 0.11, or for one exact version.</li>
+<li>If the library read null as an empty list, the parse error would go away. But {lists} of the {len(bad)} need the list itself, or call <code>full_crate()</code>, which takes the first version by index. The other {len(bad) - lists} would then work.</li>
+</ul>
+<h2 id="fails">Fails: {len(bad)} crates</h2>
+<p>Sorted by recent downloads, which crates.io counts over 90 days. The links go to the source of that version on docs.rs.</p>
+<div class="scroll"><table class="stack">{head}<tbody>
+{chr(10).join(dependent_row(d, x) for x in bad)}
+</tbody></table></div>
+<h2 id="unaffected">Not affected: {len(good)} crates</h2>
+<div class="scroll"><table class="stack">{head}<tbody>
+{chr(10).join(dependent_row(d, x) for x in good)}
+</tbody></table></div>
+<h2 id="library">What the library calls</h2>
+<p>The {len(d["methods"])} public functions of the two clients in crates_io_api {esc(d["library_version"])} that send a request. There is no function for <code>/crates/{{name}}/versions</code>.</p>
+<div class="scroll"><table class="stack methods"><thead><tr><th scope="col">Function</th><th scope="col">Endpoint</th><th scope="col">Effect</th><th scope="col">Why</th></tr></thead><tbody>
+{methods}
+</tbody></table></div>
+<p>The answer type has the same three plain lists in the older releases that we read: {", ".join(link(f"https://docs.rs/crate/{d['library']}/{r['version']}/source/{r['file']}#{r['line']}", r["version"]) for r in d["releases"][:-1])}. The releases 0.4.1 to 0.7.3 also have <code>all_crates_full()</code>, which calls <code>full_crate()</code>. We found no call of it in the {n} crates.</p>
+{f'<p>We copied the answer types of {esc(d["library"])} {esc(d["library_version"])} into {link(REPO + "/tree/main/repro/rust/tests", "a test")} and parsed saved answers of crates.io. They read the answer of 22 December 2026. The answer with the new shape gives <code>invalid type: null, expected a sequence</code> ({link(d["repro_run"], "log of the run")}). This is not a run of the library or of any crate below.</p>' if d["repro_run"] else ""}
+<h2 id="limits">Limits</h2>
+<ul>
+<li>This is the list of {link(d["source"], "crates.io")} on {day(d["read"])}. Programs that are not on crates.io are not in it. <a href="../">The page of the library</a> names some.</li>
+<li>{old_n} of the {n} crates have had no release for three years or more. We did not check whether they still work today.</li>
+<li>We read the published version. The repository can have newer code.</li>
+<li>We grade what the code does with the error. We did not run any of these crates.</li>
+</ul>
+<p>The data: <a href="../../../data/dependents.json">dependents.json</a>, free to use under <a href="{CCBY}">CC BY 4.0</a>. The quoted lines of code belong to their projects. <a href="../../../check/">Check your own code</a>. Is a row wrong? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>"""
+    desc = f"We read the {n} crates that depend on crates_io_api: {len(bad)} call get_crate() or full_crate(), which fail when crates.io returns null for versions. File and line for each."
+    return page(data, DEPENDENTS, "project", title, desc, body, article(data, DEPENDENTS, title, desc, ["crates_io_api", "crates.io API"]), wide=True)
 
 
 # ------------------------------------------------------------------ index, check, about
@@ -385,6 +479,10 @@ def load(root: Path = ROOT, checked: str = "") -> dict:
     data = {"projects": rows, "checked": checked, "repro": json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"run": "", "results": {}}}
     data["modified"] = {f"projects/{r['slug']}/": max(PAGES_CHANGED, r["read"], *(s["changed"] or "" for s in r["sites"]), *(u["since"] for u in r["unread"])) if r["sites"] or r["unread"] else max(PAGES_CHANGED, r["read"]) for r in rows}
     data["modified"][""] = max(data["modified"].values())
+    f = root / "data/dependents.json"
+    data["dependents"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    if data["dependents"]:
+        data["modified"][DEPENDENTS] = max(PAGES_CHANGED, data["dependents"]["read"])
     return data
 
 
@@ -392,11 +490,15 @@ def build(out: Path, root: Path = ROOT, checked: str = "") -> list[str]:
     data = load(root, checked)
     shutil.rmtree(out, ignore_errors=True)
     pages = {"": index_page(data), "check/": check_page(data), "about/": about_page(data), **{f"projects/{r['slug']}/": project_page(data, r) for r in data["projects"]}}
+    if data["dependents"]:
+        pages[DEPENDENTS] = dependents_page(data)
     for path, text in pages.items():
         (out / path).mkdir(parents=True, exist_ok=True)
         (out / path / "index.html").write_text(text, encoding="utf-8")
     (out / "data").mkdir()
     (out / "data/projects.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", "source": POST, "last_scan": checked or None, "projects": data["projects"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if data["dependents"]:
+        (out / "data/dependents.json").write_text(json.dumps({"license": "CC-BY-4.0", "attribution": f"Smith Lab, Synapsis Analytics, {BASE}", **data["dependents"]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{data['modified'].get(p, PAGES_CHANGED)}</lastmod></url>\n" for p in pages) + "</urlset>\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")

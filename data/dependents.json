@@ -4,7 +4,7 @@
  "read": "2026-12-22",
  "listed": 67,
  "source": "https://crates.io/crates/crates_io_api/reverse_dependencies",
- "repro_run": "",
+ "repro_run": "https://github.com/Smith-synapsis-ai/lab-p012-crates-versions-2027/actions/runs/51162746128",
  "methods": [
   {
    "method": "get_crate",
@@ -218,7 +218,7 @@
    "grade": "fails",
    "effect": "wrong",
    "hit": "the status command",
-   "what": "Each crate of the workspace is shown as “Missing” with owner “No One”, because every error is read as: not on crates.io.",
+   "what": "Each crate that it checks is shown as “Missing” with owner “No One”, because every error is read as: not on crates.io.",
    "empty_list_ok": false,
    "calls": [
     {
