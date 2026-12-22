@@ -9,15 +9,24 @@ use serde_json::Value;
 const NOW: &str = include_str!("../../now.json");
 const FUTURE: &str = include_str!("../../future.json");
 
-/// theduke/crates-io-api, src/types.rs, CrateResponse
+/// theduke/crates-io-api, src/types.rs, CrateResponse (the same three lists in 0.11.0 and 0.12.0)
 #[derive(Deserialize)]
 #[allow(dead_code)]
 struct CratesIoApi { categories: Vec<Value>, keywords: Vec<Value>, versions: Vec<Value> }
 
-/// The same shape in trunk (CrateResponse), cargo-vet (CratesAPICrate), install-action (Crate), todo-or-die (Response) and nix-init (CrateInfo)
+/// The same shape in trunk (CrateResponse), cargo-vet (CratesAPICrate), install-action (Crate), todo-or-die (Response), nix-init (CrateInfo)
+/// and cargo-cunew of copper-rs (CratesIoResponse)
 #[derive(Deserialize)]
 #[allow(dead_code)]
 struct PlainList { versions: Vec<Value> }
+
+/// cu_catalog of copper-rs, CratesIoResponse and CratesIoCrate: also the two lists inside `crate`
+#[derive(Deserialize)]
+#[allow(dead_code)]
+struct CuCatalog { #[serde(rename = "crate")] krate: CuCrate, versions: Vec<Value> }
+#[derive(Deserialize)]
+#[allow(dead_code)]
+struct CuCrate { keywords: Vec<String>, categories: Vec<String> }
 
 /// tombi, CratesIoCrateVersionsResponse: a default does not help, because null is not a missing field
 #[derive(Deserialize)]
@@ -36,7 +45,8 @@ fn fails<T: DeserializeOwned>(id: &str) {
 }
 
 #[test] fn crates_io_api() { fails::<CratesIoApi>("crates_io_api") }
-#[test] fn plain_list() { fails::<PlainList>("trunk, cargo-vet, install-action, todo-or-die, nix-init") }
+#[test] fn plain_list() { fails::<PlainList>("trunk, cargo-vet, install-action, todo-or-die, nix-init, copper-rs (cargo-cunew)") }
+#[test] fn cu_catalog() { fails::<CuCatalog>("copper-rs (cu_catalog)") }
 #[test] fn with_default() { fails::<WithDefault>("tombi") }
 #[test] fn optional_list_reads_both() {
     assert_eq!(serde_json::from_str::<Optional>(NOW).unwrap().versions.unwrap().len(), 2);
