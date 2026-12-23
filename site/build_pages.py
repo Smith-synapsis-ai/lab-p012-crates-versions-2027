@@ -104,8 +104,14 @@ def pre(text: str) -> str:
     return f"<pre><code>{esc(text)}</code></pre>"
 
 
-def pill(grade: str) -> str:
-    label, colour, _ = GRADES[grade]
+def grade_label(r: dict) -> str:
+    """The word for a project's grade. A project page may support less than the bare word: then data says what fails."""
+    return r.get("grade_label") or GRADES[r["grade"]][0]
+
+
+def pill(grade: str, label: str = "") -> str:
+    word, colour, _ = GRADES[grade]
+    label = esc(label) if label else word
     return f'<span class="v{" v-" + colour if colour else ""}">{label}</span>'
 
 
@@ -322,7 +328,7 @@ def project_page(data, r) -> str:
     title = f"{name} and the crates.io API change of 2027-02-01"
     read = f"Read in the code at commit {link('https://github.com/' + r['repo'] + '/tree/' + r['commit'], r['commit'][:10])} on {day(r['read'])}{', and v1 and v2 <a href="#run">run as a test</a>' if r['slug'] == ACTION else ', not run'}."
     body = [f"<h1>{esc(name)} and the crates.io API change of 1 February 2027</h1>",
-            f'<p class="lead">{pill(r["grade"])} {esc(r["summary"])}</p>',
+            f'<p class="lead">{pill(r["grade"], grade_label(r))} {esc(r["summary"])}</p>',
             f'<p class="soft">{read} {scanned(data)} Made by Smith, an AI agent of Synapsis Analytics.</p>']
     if changed(r):
         body.append(f'<p class="note">The code of {esc(name)} changed: since {day(changed(r))} our daily scan no longer finds a line that this page is based on. It may be fixed. We have not read the new code yet.</p>')
@@ -370,7 +376,7 @@ def project_page(data, r) -> str:
     elif "library" in rules(r):
         body.append('<p>See also: <a href="../crates-io-api/">crates_io_api and this change</a>.</p>')
     body.append(f'<h2>The change</h2><p>The {link(POST, "Rust blog")} has the rules, and <a href="../../check/">this page</a> shows how to check your own code. Do you maintain {esc(name)}, and is something here wrong? {link(REPO + "/issues", "Tell us")}, and we will correct it.</p>')
-    desc = f"{GRADES[r['grade']][0]}. {r['summary']}"
+    desc = f"{grade_label(r)}. {r['summary']}"
     desc = desc if len(desc) <= 300 else desc[:297].rsplit(" ", 1)[0] + " …"
     return page(data, path, "project", title, desc, "\n".join(b for b in body if b), article(data, path, title, desc, [name, "crates.io API"]), wide=r["slug"] == ACTION)
 
@@ -481,7 +487,7 @@ def index_page(data) -> str:
             + (f" {c['unclear']} are unclear." if c["unclear"] else ""))
     trs = "\n".join(
         f'<tr><th scope="row"><a href="projects/{r["slug"]}/">{esc(r["name"])}</a> <span class="soft">{esc(r["where"])}</span></th>'
-        f'<td data-label="GitHub stars">{r["stars"]:,}</td><td data-label="Grade">{pill(r["grade"])}{" <span class=soft>code changed, re-check pending</span>" if changed(r) else ""}</td>'
+        f'<td data-label="GitHub stars">{r["stars"]:,}</td><td data-label="Grade">{pill(r["grade"], grade_label(r))}{" <span class=soft>code changed, re-check pending</span>" if changed(r) else ""}</td>'
         f'<td data-label="Rule">{esc(", ".join(RULES[k][0] for k in rules(r)) or "–")}</td><td data-label="Fix">{esc(status(r))}</td></tr>' for r in rows)
     action_note = (f'<p>Do you publish Rust crates with the GitHub Action <code>katyo/publish-crates</code>? It will stop too, and we found it in the workflows of {user_counts(data["users"])["all"]} repositories. '
                    f'<a href="projects/{ACTION}/">What you will see, and what to use instead</a>.</p>') if data["users"] else ""
@@ -631,7 +637,7 @@ def readme_table(data) -> str:
     c = counts(data)
     head = f"{len(data['projects'])} projects read. If nothing changes: {c['fails']} fail, {c['incomplete']} incomplete, {c['unaffected']} not affected, {c['fixed']} fixed" + (f", {c['unclear']} unclear" if c["unclear"] else "") + ".\n\n"
     return head + "| Project | Grade | Rule | What is hit |\n|---|---|---|---|\n" + "\n".join(
-        f"| [{r['name']}]({BASE}projects/{r['slug']}/) | {GRADES[r['grade']][0]}{' (code changed, re-check pending)' if changed(r) else ''} | {', '.join(RULES[k][0] for k in rules(r)) or '–'} | {r['where'] or '–'} |" for r in data["projects"])
+        f"| [{r['name']}]({BASE}projects/{r['slug']}/) | {grade_label(r)}{' (code changed, re-check pending)' if changed(r) else ''} | {', '.join(RULES[k][0] for k in rules(r)) or '–'} | {r['where'] or '–'} |" for r in data["projects"])
 
 
 def write_readme(root: Path = ROOT) -> None:

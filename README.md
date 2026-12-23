@@ -27,7 +27,7 @@ The grades come from reading the code, not from running it. Many places are rele
 
 | Project | Grade | Rule | What is hit |
 |---|---|---|---|
-| [Visual Studio Code](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/vscode/) | Fails | Lists are null, Only 10 versions | licence scan of the build, terminal suggestions |
+| [Visual Studio Code](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/vscode/) | Licence lookups fail | Lists are null, Only 10 versions | licence scan of the build, terminal suggestions |
 | [UniGetUI](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/unigetui/) | Fails | Lists are null | Cargo packages |
 | [Shields.io](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/shields/) | Fails | 400 Bad Request | crates.io badges |
 | [Flagsmith](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/flagsmith/) | Fails | Lists are null | docs build |

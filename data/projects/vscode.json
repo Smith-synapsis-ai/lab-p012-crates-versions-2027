@@ -6,6 +6,7 @@
  "read": "2026-12-22",
  "grade": "fails",
  "grade_reason": "",
+ "grade_label": "Licence lookups fail",
  "where": "licence scan of the build, terminal suggestions",
  "summary": "Two places. The licence scan of the build needs versions as a list. It has a guard for this, so the build does not crash, but each crate that it looks up is logged as \"CRATES.IO FAILED\" and ends up on the list of unresolved crates. In the editor, the terminal suggestions for a crate version (cargo add name@) will offer 10 versions instead of all.",
  "fix": "Licence scan: ask for /crates/{name}/{version}, which has the licence and the repository of that version. Terminal suggestions: add ?per_page=100 to the address.",

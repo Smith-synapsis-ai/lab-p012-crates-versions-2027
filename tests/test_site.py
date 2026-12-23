@@ -41,8 +41,10 @@ def test_counts_match_data(site):
     rows = json.loads((out / "data/projects.json").read_text())["projects"]
     text = (out / "index.html").read_text()
     assert text.count('<th scope="row">') == len(rows) == len(list((ROOT / "data/projects").glob("*.json")))
-    for g, (label, _, _) in b.GRADES.items():
-        assert text.count(f">{label}</span></td>") == sum(r["grade"] == g for r in rows), g
+    for g in b.GRADES:
+        for label in {b.grade_label(r) for r in rows if r["grade"] == g} | {b.GRADES[g][0]}:
+            want = sum(r["grade"] == g and b.grade_label(r) == label for r in rows)
+            assert text.count(f">{label}</span></td>") == want, (g, label)
 
 
 def test_project_pages_say_read_not_run(site):
@@ -120,3 +122,12 @@ def test_the_exceptions_are_named_on_the_index(site):
     sentence = re.search(r"Two exceptions are marked on their pages:[^<]*", (out / "index.html").read_text())[0]
     assert names == {"cargo-binstall", "llm-agents.nix"} and all(n in sentence for n in names)
     assert all(r["grade_reason"] for r in rows if r["name"] in names)
+
+
+def test_vscode_headline_says_only_what_its_page_supports(tmp_path):
+    """The bare word "Fails" next to the editor's name read as "the editor fails"."""
+    b.build(tmp_path)
+    for text in ((tmp_path / "index.html").read_text(), (tmp_path / "projects/vscode/index.html").read_text()):
+        assert "Licence lookups fail</span>" in text
+    row = next(line for line in (ROOT / "README.md").read_text().splitlines() if line.startswith("| [Visual Studio Code]"))
+    assert "| Licence lookups fail |" in row and "licence scan of the build" in row
