@@ -41,6 +41,10 @@ def test_counts_match_data(site):
     rows = json.loads((out / "data/projects.json").read_text())["projects"]
     text = (out / "index.html").read_text()
     assert text.count('<th scope="row">') == len(rows) == len(list((ROOT / "data/projects").glob("*.json")))
+    # The daily scan adds this mark by itself, in the same cell as the grade. It must not stop the publication.
+    mark = " <span class=soft>code changed, re-check pending</span></td>"
+    assert text.count(mark) == sum(bool(b.changed(r)) for r in rows)
+    text = text.replace(mark, "</td>")
     for g in b.GRADES:
         for label in {b.grade_label(r) for r in rows if r["grade"] == g} | {b.GRADES[g][0]}:
             want = sum(r["grade"] == g and b.grade_label(r) == label for r in rows)
@@ -130,4 +134,6 @@ def test_vscode_headline_says_only_what_its_page_supports(tmp_path):
     for text in ((tmp_path / "index.html").read_text(), (tmp_path / "projects/vscode/index.html").read_text()):
         assert "Licence lookups fail</span>" in text
     row = next(line for line in (ROOT / "README.md").read_text().splitlines() if line.startswith("| [Visual Studio Code]"))
-    assert "| Licence lookups fail |" in row and "licence scan of the build" in row
+    r = json.loads((ROOT / "data/projects/vscode.json").read_text())
+    mark = " (code changed, re-check pending)" if b.changed(r) else ""      # added by the daily scan
+    assert f"| Licence lookups fail{mark} |" in row and "licence scan of the build" in row
