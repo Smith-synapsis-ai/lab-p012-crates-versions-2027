@@ -29,7 +29,7 @@ The grades come from reading the code, not from running it. Many places are rele
 |---|---|---|---|
 | [Visual Studio Code](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/vscode/) | Licence lookups fail | Lists are null, Only 10 versions | licence scan of the build, terminal suggestions |
 | [UniGetUI](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/unigetui/) | Fails | Lists are null | Cargo packages |
-| [Shields.io](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/shields/) | Fails | 400 Bad Request | crates.io badges |
+| [Shields.io](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/shields/) | Fails (code changed, re-check pending) | 400 Bad Request | crates.io badges |
 | [Flagsmith](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/flagsmith/) | Fails | Lists are null | docs build |
 | [Spin](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/spin/) | Fails | Lists are null | release script |
 | [Rust web framework comparison](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/rust-web-framework-comparison/) | Fails | Through a library | script that writes the README |

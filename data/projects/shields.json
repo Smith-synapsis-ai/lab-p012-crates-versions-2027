@@ -40,7 +40,7 @@
      "text": "versions: Joi.array().items(versionSchema).min(1).required(),"
     }
    ],
-   "changed": null
+   "changed": "2026-12-26"
   }
  ],
  "proof": [],
