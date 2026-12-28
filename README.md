@@ -40,7 +40,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [cargo-crev](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-crev/) | Fails | Through a library | download counts |
 | [PocketJS](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/pocketjs/) | Fails | Lists are null | release script |
 | [Bayard](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/bayard/) | Fails | Lists are null | make publish, release workflow |
-| [cargo-semver-checks](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-semver-checks/) | Fails | Lists are null | release script |
+| [cargo-semver-checks](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-semver-checks/) | Fails (code changed, re-check pending) | Lists are null | release script |
 | [Copper](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/copper-rs/) | Fails | Lists are null | project generator |
 | [Oak](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/oak/) | Fails | Lists are null | dependency report |
 | [nix-init](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/nix-init/) | Fails | Lists are null | crates.io packages |
