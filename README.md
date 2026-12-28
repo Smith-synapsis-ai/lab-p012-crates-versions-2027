@@ -69,7 +69,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Tauri documentation](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/tauri-docs/) | Incomplete | Lists are null | release dates on the site |
 | [nix-update](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/nix-update/) | Incomplete | Only 10 versions | version search |
 | [Fluvio](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/fluvio/) | Not affected | – | version check in CI |
-| [cargo-binstall](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-binstall/) | Not affected | Lists are null | a library function only |
+| [cargo-binstall](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/cargo-binstall/) | Not affected (code changed, re-check pending) | Lists are null | a library function only |
 | [rust-bitcoin](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/rust-bitcoin/) | Not affected | – | CI workflow |
 | [llm-agents.nix](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/llm-agents-nix/) | Not affected | Lists are null | crate updater, not in use yet |
 | [Kellnr](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/kellnr/) | Fixed | – | sync with crates.io |
