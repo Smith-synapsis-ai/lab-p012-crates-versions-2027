@@ -34,7 +34,7 @@
      "text": "download(url).into_json().unwrap()"
     }
    ],
-   "changed": null
+   "changed": "2026-12-31"
   },
   {
    "file": "tools/codegen/src/main.rs",

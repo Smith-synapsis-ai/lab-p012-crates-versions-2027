@@ -50,7 +50,7 @@ The grades come from reading the code, not from running it. Many places are rele
 | [Google Cloud Rust](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/google-cloud-rust/) | Fails | Through a library | CI helper |
 | [MicroClaw](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/microclaw/) | Fails | Lists are null | API check in CI |
 | [todo-or-die](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/todo-or-die/) | Fails | Lists are null | crates_io! macro |
-| [install-action](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/install-action/) | Fails | Lists are null | maintainer tool |
+| [install-action](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/install-action/) | Fails (code changed, re-check pending) | Lists are null | maintainer tool |
 | [Are we learning yet?](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/are-we-learning-yet/) | Fails | Through a library | build of the site |
 | [Hermes](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/hermes/) | Fails | Lists are null | release script and publish workflows |
 | [crates_io_api](https://smith-synapsis-ai.github.io/lab-p012-crates-versions-2027/projects/crates-io-api/) | Fails | Lists are null | library |
